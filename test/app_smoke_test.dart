@@ -139,7 +139,7 @@ void main() {
       expectText: 'RANKING', setup: sample);
   screenTest('Train', () => const PlanScreen(), expectText: 'Training studio');
   screenTest('WOD generator', () => const WodGeneratorScreen(),
-      expectText: 'Generate WOD');
+      expectText: 'WOD generator');
   screenTest('Fuel', () => const NutritionScreen(embedded: true),
       expectText: 'Precision fuel');
   screenTest('Market', () => const StoreScreen(), expectText: 'Plan market');
