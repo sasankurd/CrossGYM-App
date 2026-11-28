@@ -167,7 +167,6 @@ class _WodCard extends StatelessWidget {
     return NeoCard(
       radius: 20,
       padding: const EdgeInsets.all(16),
-      accent: AppColors.amber,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
