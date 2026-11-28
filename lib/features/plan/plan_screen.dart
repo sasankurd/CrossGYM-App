@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../watch/heart_widgets.dart';
 import 'exercise_picker.dart';
 import 'program_picker.dart';
+import 'wod_screen.dart';
 
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
@@ -75,6 +76,33 @@ class _PlanScreenState extends State<PlanScreen> {
                 ),
               ),
               const Pill('CHANGE', icon: Icons.swap_horiz),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        NeoCard(
+          radius: 20,
+          padding: const EdgeInsets.all(16),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => WodGeneratorScreen(initialDay: _day))),
+          child: Row(
+            children: [
+              const Icon(Icons.bolt, color: AppColors.amber),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('WOD generator', style: text.titleMedium),
+                    Text(
+                      'Pick your equipment and a format (AMRAP, EMOM and more) '
+                      'and get a CrossFit workout.',
+                      style: text.bodySmall?.copyWith(color: AppColors.gray400),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.gray400),
             ],
           ),
         ),
@@ -255,10 +283,12 @@ class _PlannedCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.name, style: text.titleMedium),
+                    Text(planned.title ?? e.name, style: text.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      '${e.type.label} - ${planned.sets.length} sets',
+                      planned.isWod
+                          ? 'CrossFit - generated workout'
+                          : '${e.type.label} - ${planned.sets.length} sets',
                       style: mono(
                         size: 11,
                         weight: FontWeight.w500,
@@ -269,7 +299,7 @@ class _PlannedCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: planned.open ? 'Hide sets' : 'Show sets',
+                tooltip: planned.open ? 'Hide details' : 'Show details',
                 onPressed: () => state.toggleOpen(planned),
                 icon: Icon(
                   planned.open ? Icons.star : Icons.star_border,
@@ -283,7 +313,16 @@ class _PlannedCard extends StatelessWidget {
               ),
             ],
           ),
-          if (planned.open) ...[
+          if (planned.open && planned.isWod) ...[
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(planned.note!,
+                  style: text.bodyMedium?.copyWith(height: 1.5)),
+            ),
+          ] else if (planned.open) ...[
             const SizedBox(height: 10),
             const Divider(),
             const SizedBox(height: 6),

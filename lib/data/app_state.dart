@@ -12,6 +12,7 @@ import 'models.dart';
 import 'nutrition.dart';
 import 'program_templates.dart';
 import 'rank.dart';
+import 'wod.dart';
 import 'watch/heart_rate.dart';
 import 'watch/watch_link.dart';
 
@@ -787,6 +788,19 @@ class AppState extends ChangeNotifier {
   void addToPlan(int day, Exercise e) {
     activeProgram.days[day]!
         .add(PlannedExercise(id: _nextPlannedId++, exercise: e));
+    notifyListeners();
+  }
+
+  /// Adds a generated workout to a day of the active program.
+  void addWodToPlan(int day, Wod wod) {
+    final withArt = wod.items.map((i) => i.move.slug).whereType<String>();
+    activeProgram.days[day]!.add(PlannedExercise(
+      id: _nextPlannedId++,
+      exercise: Exercise(
+          withArt.isEmpty ? 'burpee' : withArt.first, WorkoutType.crossfit, 'WOD'),
+      title: 'WOD: ${wod.title}',
+      note: wod.toText(),
+    )..open = true);
     notifyListeners();
   }
 

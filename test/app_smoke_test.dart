@@ -1,3 +1,4 @@
+import 'package:crossgym/features/plan/wod_screen.dart';
 import 'package:crossgym/core/theme.dart';
 import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/nutrition.dart';
@@ -137,6 +138,8 @@ void main() {
       () => const Scaffold(body: SingleChildScrollView(child: LeaderboardView())),
       expectText: 'RANKING', setup: sample);
   screenTest('Train', () => const PlanScreen(), expectText: 'Training studio');
+  screenTest('WOD generator', () => const WodGeneratorScreen(),
+      expectText: 'Generate WOD');
   screenTest('Fuel', () => const NutritionScreen(embedded: true),
       expectText: 'Precision fuel');
   screenTest('Market', () => const StoreScreen(), expectText: 'Plan market');

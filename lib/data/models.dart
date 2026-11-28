@@ -216,11 +216,22 @@ class SetEntry {
 }
 
 class PlannedExercise {
-  PlannedExercise({required this.id, required this.exercise})
-      : sets = [SetEntry(), SetEntry(), SetEntry()];
+  PlannedExercise({
+    required this.id,
+    required this.exercise,
+    this.title,
+    this.note,
+  }) : sets = [SetEntry(), SetEntry(), SetEntry()];
 
   final int id;
   final Exercise exercise;
+
+  /// Replaces the exercise name (used for generated workouts).
+  final String? title;
+
+  /// Free text shown instead of sets, for a generated workout.
+  final String? note;
+  bool get isWod => note != null;
   final List<SetEntry> sets;
 
   /// Whether the sets are revealed (the star is on).
