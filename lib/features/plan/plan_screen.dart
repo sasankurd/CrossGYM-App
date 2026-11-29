@@ -56,6 +56,7 @@ class _PlanScreenState extends State<PlanScreen> {
         setState(() => _day = other);
         await navigator.push(MaterialPageRoute<void>(
             builder: (_) => WorkoutSessionScreen(dayIndex: other)));
+        if (mounted) setState(() {});
         return;
       }
       state.endSession();
@@ -65,6 +66,8 @@ class _PlanScreenState extends State<PlanScreen> {
     }
     await navigator.push(MaterialPageRoute<void>(
         builder: (_) => WorkoutSessionScreen(dayIndex: _day)));
+    // The workout may have been paused or finished: refresh the button.
+    if (mounted) setState(() {});
   }
 
   @override
