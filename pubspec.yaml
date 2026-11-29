@@ -20,6 +20,11 @@ dependencies:
   http: ^1.2.2
   pdf: ^3.11.1
 
+# pdf pulls in 'image'; newer image releases need a newer 'archive' than the
+# Flutter test toolchain allows, so keep an older image that compiles.
+dependency_overrides:
+  image: 4.5.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
