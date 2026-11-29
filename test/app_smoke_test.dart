@@ -151,9 +151,11 @@ void main() {
       expectText: 'RANKING', setup: sample);
   screenTest('Train', () => const PlanScreen(), expectText: 'Training studio');
   screenTest('Train hides exercises until asked', () => const PlanScreen(),
-      expectText: 'Show exercises (1)',
+      expectText: 'Training studio',
       setup: (s) => s.addToPlan(0, kExercises.first),
       interact: (tester) async {
+    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+    await tester.pump();
     expect(find.text(kExercises.first.name), findsNothing);
     await tester.tap(find.text('Show exercises (1)'));
     await tester.pump();
@@ -161,8 +163,8 @@ void main() {
   });
   screenTest('Progress analysis', () => const AnalysisScreen(),
       expectText: 'Progress analysis', interact: (tester) async {
-    await tester.scrollUntilVisible(find.text('Preview with sample data'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -5000));
+    await tester.pump();
     await tester.tap(find.text('Preview with sample data'));
     await tester.pump();
     expect(find.textContaining('Sample data'), findsOneWidget);

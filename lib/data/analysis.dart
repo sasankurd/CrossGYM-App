@@ -291,10 +291,10 @@ List<WorkoutLog> sampleHistory(DateTime now) {
   ];
   for (var m = 3; m >= 0; m--) {
     final month = addMonths(cur, -m);
-    final sessions = 6 + (3 - m);
+    final lastDay = m == 0 ? now.day : 28;
+    final sessions = (6 + (3 - m)).clamp(1, lastDay);
     for (var s = 0; s < sessions; s++) {
-      final at = DateTime(month.year, month.month, 2 + s * 4);
-      if (at.isAfter(now)) continue;
+      final at = DateTime(month.year, month.month, 1 + s * lastDay ~/ sessions);
       final step = (3 - m) * 4 + s * 0.3;
       out.add(WorkoutLog(WorkoutType.gym, at, id: 'sample$m$s', exercises: [
         for (final l in lifts)
