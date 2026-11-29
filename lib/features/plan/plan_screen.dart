@@ -181,11 +181,17 @@ class _PlanScreenState extends State<PlanScreen> {
                     : () {
                         final type = state.completeDay(_day);
                         if (type != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('${type.label} session logged'),
-                            ),
-                          );
+                          ScaffoldMessenger.of(context)
+                            ..clearSnackBars()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text('${type.label} session logged'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: state.undoCompleteDay,
+                                ),
+                              ),
+                            );
                         }
                       },
                 icon: const Icon(Icons.check),
@@ -245,7 +251,14 @@ class _DayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: count < 0
+          ? 'Add a day'
+          : '$label, $count exercises${upNext ? ', up next' : ''}',
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -280,6 +293,7 @@ class _DayChip extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -343,7 +357,20 @@ class _PlannedCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Remove',
-                onPressed: () => state.removeFromPlan(day, planned),
+                onPressed: () {
+                  final index = state.planFor(day).indexOf(planned);
+                  state.removeFromPlan(day, planned);
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(SnackBar(
+                      content: Text('Removed ${planned.title ?? e.name}'),
+                      action: SnackBarAction(
+                        label: 'Undo',
+                        onPressed: () =>
+                            state.restoreToPlan(day, index, planned),
+                      ),
+                    ));
+                },
                 icon: const Icon(Icons.delete_outline, color: AppColors.rose),
               ),
             ],
@@ -553,7 +580,36 @@ class _DayHeader extends StatelessWidget {
               if (canDelete)
                 IconButton(
                   tooltip: 'Delete day',
-                  onPressed: () => state.removeDay(dayIndex),
+                  onPressed: () async {
+                    if (day.items.isEmpty) {
+                      state.removeDay(dayIndex);
+                      return;
+                    }
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: Text('Delete ${day.name}?'),
+                        content: Text(
+                          'Its ${day.items.length} exercises will be removed.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.rose),
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) state.removeDay(dayIndex);
+                  },
                   icon: const Icon(Icons.delete_outline, color: AppColors.rose),
                 ),
             ],

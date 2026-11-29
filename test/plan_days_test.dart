@@ -3,6 +3,7 @@ import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/data/models.dart';
 import 'package:crossgym/data/program_templates.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   AppState fresh() => AppState()..continueAsGuest();
@@ -74,5 +75,48 @@ void main() {
         priceUsd: 0,
         image: null);
     expect(s.myPlans.first.image, isNull);
+  });
+
+  test('undo takes back a completed day', () {
+    final s = fresh();
+    s.addToPlan(0, kExercises.first);
+    s.addDay();
+    final before = s.records.length;
+    s.completeDay(0);
+    expect(s.records.length, before + 1);
+    s.undoCompleteDay();
+    expect(s.records.length, before);
+    expect(s.activeProgram.nextDay, 0);
+  });
+
+  test('restoreToPlan puts an exercise back where it was', () {
+    final s = fresh();
+    s.addToPlan(0, kExercises[0]);
+    s.addToPlan(0, kExercises[1]);
+    final first = s.planFor(0).first;
+    s.removeFromPlan(0, first);
+    expect(s.planFor(0).length, 1);
+    s.restoreToPlan(0, 0, first);
+    expect(s.planFor(0).first.id, first.id);
+  });
+
+  test('plans survive a restart', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final a = AppState(prefs: prefs)..continueAsGuest();
+    a.addToPlan(0, kExercises.first);
+    final d = a.addDay();
+    a.renameDay(d, 'Pull day');
+    a.setDayType(d, WorkoutType.running);
+    a.adjustReps(a.planFor(0).first.sets.first, 2);
+    a.setNextDay(d);
+
+    final b = AppState(prefs: prefs); // restores the saved session
+    expect(b.activeProgram.days.length, 2);
+    expect(b.activeProgram.days[1].name, 'Pull day');
+    expect(b.activeProgram.days[1].type, WorkoutType.running);
+    expect(b.activeProgram.nextDay, 1);
+    expect(b.planFor(0).length, 1);
+    expect(b.planFor(0).first.sets.first.reps, 12);
   });
 }

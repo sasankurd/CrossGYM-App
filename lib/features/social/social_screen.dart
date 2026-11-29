@@ -293,7 +293,12 @@ class MyProfileCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          const Text(
+            'Followers are simulated in this demo.',
+            style: TextStyle(fontSize: 12, color: AppColors.gray400),
+          ),
+          const SizedBox(height: 8),
           InkWell(
             onTap: () => _editBio(context),
             child: Row(
@@ -388,7 +393,7 @@ class _UserTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${user.followers} followers',
+                  '${user.followers} followers - demo account',
                   style: mono(
                     size: 11,
                     weight: FontWeight.w500,

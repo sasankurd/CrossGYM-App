@@ -36,7 +36,7 @@ class UserProfileScreen extends StatelessWidget {
             name: user.name,
             handle: user.handle,
             bio: user.bio,
-            subtitle: user.city,
+            subtitle: '${user.city} - demo account',
             photo: user.photo,
             rank: state.rankOf(userId),
             metrics: [

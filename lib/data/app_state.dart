@@ -149,6 +149,7 @@ class AppState extends ChangeNotifier {
       }
     }
     _loadSocial(a.id);
+    _loadPrograms(a.id);
     notifyListeners();
   }
 
@@ -752,7 +753,7 @@ class AppState extends ChangeNotifier {
   void selectProgram(String id) {
     if (_programs.any((p) => p.id == id)) {
       _activeProgramId = id;
-      notifyListeners();
+      _programsChanged();
     }
   }
 
@@ -763,7 +764,7 @@ class AppState extends ChangeNotifier {
     final p = Program(id: 'prog${_nextProgramNumber++}', name: trimmed);
     _programs.add(p);
     _activeProgramId = p.id;
-    notifyListeners();
+    _programsChanged();
   }
 
   void renameProgram(String id, String name) {
@@ -772,7 +773,7 @@ class AppState extends ChangeNotifier {
     for (final p in _programs) {
       if (p.id == id) p.name = trimmed;
     }
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Deletes a program. The last remaining program cannot be deleted.
@@ -780,7 +781,7 @@ class AppState extends ChangeNotifier {
     if (_programs.length <= 1) return;
     _programs.removeWhere((p) => p.id == id);
     if (_activeProgramId == id) _activeProgramId = _programs.first.id;
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Copies a template into a new program and makes it the active one.
@@ -807,7 +808,7 @@ class AppState extends ChangeNotifier {
     if (p.days.isEmpty) p.days.add(PlanDay(id: '${p.id}-d1', name: 'Day 1'));
     _programs.add(p);
     _activeProgramId = p.id;
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Turns a store plan you own into a program, based on its workout type.
@@ -830,7 +831,7 @@ class AppState extends ChangeNotifier {
   int addDay() {
     final p = activeProgram;
     p.days.add(PlanDay(id: '${p.id}-d${_nextDayNumber++}', name: 'Day ${p.days.length + 1}'));
-    notifyListeners();
+    _programsChanged();
     return p.days.length - 1;
   }
 
@@ -839,14 +840,14 @@ class AppState extends ChangeNotifier {
     final trimmed = name.trim();
     if (d == null || trimmed.isEmpty) return;
     d.name = trimmed;
-    notifyListeners();
+    _programsChanged();
   }
 
   void setDayType(int day, WorkoutType? type) {
     final d = _dayAt(day);
     if (d == null) return;
     d.type = type;
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Removes a day. A program always keeps at least one day.
@@ -855,19 +856,19 @@ class AppState extends ChangeNotifier {
     if (p.days.length <= 1 || _dayAt(day) == null) return;
     p.days.removeAt(day);
     if (p.nextDay >= p.days.length) p.nextDay = 0;
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Makes [day] the one to do next (what quick launch opens).
   void setNextDay(int day) {
     if (_dayAt(day) == null) return;
     activeProgram.nextDay = day;
-    notifyListeners();
+    _programsChanged();
   }
 
   void addToPlan(int day, Exercise e) {
     _dayAt(day)?.items.add(PlannedExercise(id: _nextPlannedId++, exercise: e));
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Adds a generated workout to a day of the active program.
@@ -882,39 +883,39 @@ class AppState extends ChangeNotifier {
       title: 'WOD: ${wod.title}',
       note: wod.toText(),
     )..open = true);
-    notifyListeners();
+    _programsChanged();
   }
 
   void removeFromPlan(int day, PlannedExercise p) {
     _dayAt(day)?.items.removeWhere((x) => x.id == p.id);
-    notifyListeners();
+    _programsChanged();
   }
 
   void toggleOpen(PlannedExercise p) {
     p.open = !p.open;
-    notifyListeners();
+    _programsChanged();
   }
 
   void addSet(PlannedExercise p) {
     final last = p.sets.isEmpty ? SetEntry() : p.sets.last;
     p.sets.add(SetEntry(reps: last.reps, kg: last.kg));
-    notifyListeners();
+    _programsChanged();
   }
 
   void removeSet(PlannedExercise p, int index) {
     if (p.sets.length <= 1) return;
     p.sets.removeAt(index);
-    notifyListeners();
+    _programsChanged();
   }
 
   void adjustReps(SetEntry s, int delta) {
     s.reps = math.max(1, math.min(99, s.reps + delta));
-    notifyListeners();
+    _programsChanged();
   }
 
   void adjustKg(SetEntry s, double delta) {
     s.kg = math.max(0.0, s.kg + delta);
-    notifyListeners();
+    _programsChanged();
   }
 
   /// Logs one session for a plan day and moves "next day" forward.
@@ -924,10 +925,35 @@ class AppState extends ChangeNotifier {
     if (d == null || d.items.isEmpty) return null;
     final type = d.effectiveType;
     final p = activeProgram;
-    logWorkout(type, title: '${p.name} - ${d.name}');
+    final logId = logWorkout(type, title: '${p.name} - ${d.name}');
+    _lastComplete = (logId: logId, programId: p.id, previousNext: p.nextDay);
     p.nextDay = (day + 1) % p.days.length;
-    notifyListeners();
+    _programsChanged();
     return type;
+  }
+
+  ({String logId, String programId, int previousNext})? _lastComplete;
+
+  /// Takes back the last [completeDay]: removes its log and restores "up next".
+  void undoCompleteDay() {
+    final u = _lastComplete;
+    if (u == null) return;
+    _lastComplete = null;
+    removeRecord(u.logId);
+    for (final p in _programs) {
+      if (p.id == u.programId && u.previousNext < p.days.length) {
+        p.nextDay = u.previousNext;
+      }
+    }
+    _programsChanged();
+  }
+
+  /// Puts a removed exercise back at [index] (for Undo).
+  void restoreToPlan(int day, int index, PlannedExercise p) {
+    final d = _dayAt(day);
+    if (d == null) return;
+    d.items.insert(index.clamp(0, d.items.length), p);
+    _programsChanged();
   }
 
   /// Sessions logged in the previous calendar week (Monday to Sunday),
@@ -943,15 +969,135 @@ class AppState extends ChangeNotifier {
     ];
   }
 
+  void _programsChanged() {
+    _savePrograms();
+    notifyListeners();
+  }
+
+  void _savePrograms() {
+    final id = _account?.id;
+    if (id == null) return;
+    final data = {
+      'active': _activeProgramId,
+      'nextPlannedId': _nextPlannedId,
+      'nextDayNumber': _nextDayNumber,
+      'nextProgramNumber': _nextProgramNumber,
+      'programs': [
+        for (final p in _programs)
+          {
+            'id': p.id,
+            'name': p.name,
+            'description': p.description,
+            'nextDay': p.nextDay,
+            'days': [
+              for (final d in p.days)
+                {
+                  'id': d.id,
+                  'name': d.name,
+                  'type': d.type?.name,
+                  'items': [
+                    for (final x in d.items)
+                      {
+                        'id': x.id,
+                        'slug': x.exercise.slug,
+                        'type': x.exercise.type.name,
+                        'sub': x.exercise.sub,
+                        'title': x.title,
+                        'note': x.note,
+                        'open': x.open,
+                        'sets': [
+                          for (final st in x.sets) [st.reps, st.kg],
+                        ],
+                      },
+                  ],
+                },
+            ],
+          },
+      ],
+    };
+    _prefs?.setString('programs:$id', jsonEncode(data));
+  }
+
+  /// Restores this account's saved programs. Keeps the starter program when
+  /// nothing is saved or the saved data cannot be read.
+  void _loadPrograms(String id) {
+    final raw = _prefs?.getString('programs:$id');
+    if (raw == null) return;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final loaded = <Program>[];
+      for (final pj in j['programs'] as List<dynamic>) {
+        final m = pj as Map<String, dynamic>;
+        final days = <PlanDay>[];
+        for (final dj in m['days'] as List<dynamic>) {
+          final dm = dj as Map<String, dynamic>;
+          final t = dm['type'] as String?;
+          final day = PlanDay(
+            id: dm['id'] as String,
+            name: dm['name'] as String,
+            type: t == null ? null : WorkoutType.values.byName(t),
+          );
+          for (final xj in dm['items'] as List<dynamic>) {
+            final xm = xj as Map<String, dynamic>;
+            final item = PlannedExercise(
+              id: xm['id'] as int,
+              exercise: Exercise(
+                xm['slug'] as String,
+                WorkoutType.values.byName(xm['type'] as String),
+                xm['sub'] as String,
+              ),
+              title: xm['title'] as String?,
+              note: xm['note'] as String?,
+            )..open = xm['open'] as bool? ?? false;
+            item.sets
+              ..clear()
+              ..addAll([
+                for (final sj in xm['sets'] as List<dynamic>)
+                  SetEntry(
+                    reps: ((sj as List<dynamic>)[0] as num).toInt(),
+                    kg: (sj[1] as num).toDouble(),
+                  ),
+              ]);
+            if (item.sets.isEmpty) item.sets.add(SetEntry());
+            day.items.add(item);
+          }
+          days.add(day);
+        }
+        if (days.isEmpty) continue;
+        loaded.add(Program(
+          id: m['id'] as String,
+          name: m['name'] as String,
+          description: m['description'] as String? ?? '',
+          days: days,
+        )..nextDay = (m['nextDay'] as num?)?.toInt() ?? 0);
+      }
+      if (loaded.isEmpty) return;
+      _programs
+        ..clear()
+        ..addAll(loaded);
+      final active = j['active'] as String? ?? '';
+      _activeProgramId =
+          loaded.any((p) => p.id == active) ? active : loaded.first.id;
+      _nextPlannedId = (j['nextPlannedId'] as num?)?.toInt() ?? _nextPlannedId;
+      _nextDayNumber = (j['nextDayNumber'] as num?)?.toInt() ?? _nextDayNumber;
+      _nextProgramNumber =
+          (j['nextProgramNumber'] as num?)?.toInt() ?? _nextProgramNumber;
+    } on Object {
+      // Keep the starter program.
+    }
+  }
+
   // ---- actions -------------------------------------------------------------
 
-  void logWorkout(WorkoutType type, {String? title}) {
+  /// Logs a session and returns its id.
+  String logWorkout(WorkoutType type, {String? title}) {
     final now = DateTime.now();
-    _logs.add(WorkoutLog(type, now,
-        id: 'w${now.microsecondsSinceEpoch}', title: title));
+    final logId = 'w${now.microsecondsSinceEpoch}';
+    _logs.add(WorkoutLog(type, now, id: logId, title: title));
     me.workouts = totalWorkouts;
     _saveLogs();
     notifyListeners();
+    return logId;
   }
 
   // ---- records ---------------------------------------------------------------
