@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'models.dart';
 
+export 'food_catalog.dart';
+
 enum Sex {
   male('Male'),
   female('Female');
@@ -179,9 +181,13 @@ class FoodEntry {
     this.protein = 0,
     this.carbs = 0,
     this.fat = 0,
+    this.emoji,
   });
 
   final String id;
+
+  /// Picture of the food, when it came from the food list.
+  final String? emoji;
   final String name;
   final int kcal;
   final double protein;
@@ -199,6 +205,7 @@ class FoodEntry {
         'f': fat,
         'meal': meal.name,
         'at': at.toIso8601String(),
+        if (emoji != null) 'e': emoji,
       };
 
   factory FoodEntry.fromJson(Map<String, dynamic> j) => FoodEntry(
@@ -210,52 +217,9 @@ class FoodEntry {
         fat: (j['f'] as num).toDouble(),
         meal: Meal.values.byName(j['meal'] as String),
         at: DateTime.parse(j['at'] as String),
+        emoji: j['e'] as String?,
       );
 }
-
-/// A food in the quick-add list. Values are approximate.
-class FoodItem {
-  const FoodItem(
-    this.name,
-    this.serving,
-    this.kcal,
-    this.protein,
-    this.carbs,
-    this.fat,
-  );
-
-  final String name;
-  final String serving;
-  final int kcal;
-  final double protein;
-  final double carbs;
-  final double fat;
-}
-
-const List<FoodItem> kFoods = [
-  FoodItem('Egg', '1 large', 72, 6.3, 0.4, 4.8),
-  FoodItem('Chicken breast', '100 g cooked', 165, 31, 0, 3.6),
-  FoodItem('Rice', '1 cup cooked', 205, 4.3, 45, 0.4),
-  FoodItem('Oats', '40 g dry', 150, 5, 27, 2.6),
-  FoodItem('Banana', '1 medium', 105, 1.3, 27, 0.4),
-  FoodItem('Apple', '1 medium', 95, 0.5, 25, 0.3),
-  FoodItem('Whole milk', '1 cup', 150, 8, 12, 8),
-  FoodItem('Greek yogurt, plain', '170 g', 100, 17, 6, 0.7),
-  FoodItem('Bread', '1 slice', 80, 3, 15, 1),
-  FoodItem('Olive oil', '1 tablespoon', 119, 0, 0, 13.5),
-  FoodItem('Peanut butter', '1 tablespoon', 94, 4, 3.2, 8),
-  FoodItem('Almonds', '28 g', 164, 6, 6, 14),
-  FoodItem('Salmon', '100 g cooked', 206, 22, 0, 12),
-  FoodItem('Lean ground beef', '100 g cooked', 217, 26, 0, 12),
-  FoodItem('Tuna in water', '100 g', 116, 26, 0, 1),
-  FoodItem('Lentils', '1 cup cooked', 230, 18, 40, 0.8),
-  FoodItem('Potato', '1 medium baked', 161, 4.3, 37, 0.2),
-  FoodItem('Pasta', '1 cup cooked', 220, 8, 43, 1.3),
-  FoodItem('Whey protein', '1 scoop', 120, 24, 3, 1.5),
-  FoodItem('Dates', '2 Medjool', 133, 1, 36, 0.1),
-  FoodItem('Hummus', '2 tablespoons', 70, 2, 4, 5),
-  FoodItem('Cheddar cheese', '28 g', 113, 7, 0.4, 9),
-];
 
 /// 2450 -> "2,450".
 String formatInt(int n) => n.toString().replaceAllMapped(

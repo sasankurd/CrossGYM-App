@@ -360,6 +360,7 @@ class AppState extends ChangeNotifier {
     double protein = 0,
     double carbs = 0,
     double fat = 0,
+    String? emoji,
     DateTime? at,
   }) {
     final trimmed = name.trim();
@@ -374,6 +375,7 @@ class AppState extends ChangeNotifier {
       fat: fat,
       meal: meal,
       at: when,
+      emoji: emoji,
     ));
     _saveFoods();
     notifyListeners();

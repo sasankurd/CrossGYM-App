@@ -33,6 +33,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   final _fat = TextEditingController();
   Meal _meal = Meal.forTime(DateTime.now());
   int _tab = 0;
+  FoodCategory? _category;
   String? _error;
 
   @override
@@ -54,19 +55,20 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
     return DateTime(d.year, d.month, d.day, 12);
   }
 
-  void _addItem(FoodItem f) {
-    AppScope.of(context).addFood(
-      name: f.name,
-      kcal: f.kcal,
-      protein: f.protein,
-      carbs: f.carbs,
-      fat: f.fat,
-      meal: _meal,
-      at: _when,
+  Future<void> _pick(FoodItem f) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final state = AppScope.of(context);
+    final added = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.sheet,
+      builder: (_) => _PortionSheet(food: f, meal: _meal, when: _when, state: state),
     );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${f.name} added to ${_meal.label.toLowerCase()}')),
-    );
+    if (added != null) {
+      messenger.showSnackBar(SnackBar(
+          content: Text('$added added to ${_meal.label.toLowerCase()}')));
+    }
   }
 
   void _addCustom() {
@@ -98,7 +100,9 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
     final query = _search.text.trim().toLowerCase();
     final foods = [
       for (final f in kFoods)
-        if (query.isEmpty || f.name.toLowerCase().contains(query)) f,
+        if ((_category == null || f.category == _category) &&
+            (query.isEmpty || f.name.toLowerCase().contains(query)))
+          f,
     ];
 
     return Padding(
@@ -145,6 +149,31 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
               ),
             ),
             const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: const Text('All'),
+                      selected: _category == null,
+                      onSelected: (_) => setState(() => _category = null),
+                    ),
+                  ),
+                  for (final c in FoodCategory.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(c.label),
+                        selected: _category == c,
+                        onSelected: (_) => setState(() => _category = c),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             Flexible(
               child: foods.isEmpty
                   ? Padding(
@@ -162,27 +191,29 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                         final f = foods[i];
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
+                          leading: FoodPicture(f.emoji),
                           title: Text(f.name),
-                          subtitle: Text(f.serving),
+                          subtitle: Text(_portionHint(f)),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('${f.kcal} cal', style: mono(size: 12)),
+                              Text('${f.kcal.round()} cal/100 g',
+                                  style: mono(size: 11)),
                               IconButton(
                                 tooltip: 'Add ${f.name}',
-                                onPressed: () => _addItem(f),
+                                onPressed: () => _pick(f),
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
                             ],
                           ),
-                          onTap: () => _addItem(f),
+                          onTap: () => _pick(f),
                         );
                       },
                     ),
             ),
             Text(
-              'Amounts are approximate. Use Custom for exact numbers from a '
-              'food label.',
+              'Values are approximate averages. Use Custom for exact numbers from '
+              'a food label.',
               style: text.bodySmall?.copyWith(color: AppColors.gray400),
             ),
           ] else
@@ -243,6 +274,237 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Which ways a food can be measured, for the list subtitle.
+String _portionHint(FoodItem f) => [
+      'weight',
+      if (f.hasPlate) 'plate',
+      if (f.hasQuantity) f.unit!,
+    ].join(' / ');
+
+/// A food's picture: an emoji on a soft tile.
+class FoodPicture extends StatelessWidget {
+  const FoodPicture(this.emoji, {super.key, this.size = 40});
+
+  final String emoji;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.container,
+          borderRadius: BorderRadius.circular(size * 0.3),
+        ),
+        child: Text(emoji, style: TextStyle(fontSize: size * 0.55)),
+      );
+}
+
+enum _Mode {
+  weight('Weight'),
+  plate('Plate'),
+  quantity('Quantity');
+
+  const _Mode(this.label);
+  final String label;
+}
+
+/// Choose how much you ate: by weight, by plate, or by count.
+class _PortionSheet extends StatefulWidget {
+  const _PortionSheet({
+    required this.food,
+    required this.meal,
+    required this.when,
+    required this.state,
+  });
+
+  final FoodItem food;
+  final Meal meal;
+  final DateTime when;
+  final AppState state;
+
+  @override
+  State<_PortionSheet> createState() => _PortionSheetState();
+}
+
+class _PortionSheetState extends State<_PortionSheet> {
+  late final List<_Mode> _modes = [
+    if (widget.food.hasPlate) _Mode.plate,
+    if (widget.food.hasQuantity) _Mode.quantity,
+    _Mode.weight,
+  ];
+  late _Mode _mode = _modes.first;
+  final _grams = TextEditingController(text: '100');
+  PlateSize _plate = PlateSize.regular;
+  double _qty = 1;
+
+  @override
+  void dispose() {
+    _grams.dispose();
+    super.dispose();
+  }
+
+  double get _gramsValue => double.tryParse(_grams.text.trim()) ?? 0;
+
+  Macros get _macros => switch (_mode) {
+        _Mode.weight => widget.food.forGrams(_gramsValue),
+        _Mode.plate => widget.food.forPlate(_plate),
+        _Mode.quantity => widget.food.forQuantity(_qty),
+      };
+
+  String get _description => switch (_mode) {
+        _Mode.weight => '${_gramsValue.round()} g',
+        _Mode.plate => '${_plate.label.toLowerCase()} plate, '
+            '${_macros.grams.round()} g',
+        _Mode.quantity => '${_qtyText(_qty)} x ${widget.food.unit}, '
+            '${_macros.grams.round()} g',
+      };
+
+  static String _qtyText(double q) =>
+      q == q.roundToDouble() ? '${q.round()}' : q.toStringAsFixed(1);
+
+  void _add() {
+    final m = _macros;
+    if (m.kcal <= 0 || m.grams <= 0) return;
+    widget.state.addFood(
+      name: '${widget.food.name} ($_description)',
+      kcal: m.kcal,
+      protein: m.protein,
+      carbs: m.carbs,
+      fat: m.fat,
+      meal: widget.meal,
+      emoji: widget.food.emoji,
+      at: widget.when,
+    );
+    Navigator.of(context).pop(widget.food.name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    final f = widget.food;
+    final m = _macros;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + inset),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                FoodPicture(f.emoji, size: 52),
+                const SizedBox(width: 12),
+                Expanded(child: Text(f.name, style: text.titleLarge)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (_modes.length > 1)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final mode in _modes)
+                    ChoiceChip(
+                      label: Text(mode.label),
+                      selected: _mode == mode,
+                      onSelected: (_) => setState(() => _mode = mode),
+                    ),
+                ],
+              ),
+            const SizedBox(height: 12),
+            switch (_mode) {
+              _Mode.weight => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: _grams,
+                      onChanged: (_) => setState(() {}),
+                      keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true),
+                      decoration: const InputDecoration(
+                          labelText: 'Weight', suffixText: 'g'),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, children: [
+                      for (final g in [50, 100, 150, 200, 300])
+                        ActionChip(
+                          label: Text('$g g'),
+                          onPressed: () =>
+                              setState(() => _grams.text = '$g'),
+                        ),
+                    ]),
+                  ],
+                ),
+              _Mode.plate => Wrap(spacing: 8, children: [
+                  for (final p in PlateSize.values)
+                    ChoiceChip(
+                      label: Text(
+                          '${p.label} (${(f.plateG! * p.factor).round()} g)'),
+                      selected: _plate == p,
+                      onSelected: (_) => setState(() => _plate = p),
+                    ),
+                ]),
+              _Mode.quantity => Row(
+                  children: [
+                    IconButton.outlined(
+                      tooltip: 'Less',
+                      onPressed: _qty > 0.5
+                          ? () => setState(() => _qty -= 0.5)
+                          : null,
+                      icon: const Icon(Icons.remove),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text('${_qtyText(_qty)} x ${f.unit}',
+                          style: text.titleMedium),
+                    ),
+                    IconButton.outlined(
+                      tooltip: 'More',
+                      onPressed: _qty < 50
+                          ? () => setState(() => _qty += 0.5)
+                          : null,
+                      icon: const Icon(Icons.add),
+                    ),
+                    const SizedBox(width: 12),
+                    Text('${f.unitG!.round()} g each',
+                        style: text.bodySmall
+                            ?.copyWith(color: AppColors.gray400)),
+                  ],
+                ),
+            },
+            const SizedBox(height: 16),
+            NeoCard(
+              radius: 16,
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('${m.kcal} cal', style: text.titleLarge),
+                  Text(
+                    'P ${m.protein.round()}  C ${m.carbs.round()}  '
+                    'F ${m.fat.round()} g',
+                    style: mono(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: AppColors.gray300),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: m.kcal > 0 ? _add : null,
+              child: Text('Add to ${widget.meal.label.toLowerCase()}'),
+            ),
+          ],
+        ),
       ),
     );
   }

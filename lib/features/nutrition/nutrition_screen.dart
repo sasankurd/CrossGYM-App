@@ -170,6 +170,10 @@ class _NutritionScreenState extends State<NutritionScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
             child: Row(
               children: [
+                if (f.emoji != null) ...[
+                  FoodPicture(f.emoji!, size: 36),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
