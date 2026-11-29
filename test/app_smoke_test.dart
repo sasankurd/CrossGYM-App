@@ -1,5 +1,7 @@
 import 'package:crossgym/data/food_photos.dart';
+import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/features/plan/wod_screen.dart';
+import 'package:crossgym/features/plan/workout_session_screen.dart';
 import 'package:crossgym/features/social/social_screen.dart';
 import 'package:crossgym/core/theme.dart';
 import 'package:crossgym/data/app_state.dart';
@@ -147,6 +149,17 @@ void main() {
       () => const Scaffold(body: SingleChildScrollView(child: LeaderboardView())),
       expectText: 'RANKING', setup: sample);
   screenTest('Train', () => const PlanScreen(), expectText: 'Training studio');
+  screenTest('Workout session', () => const WorkoutSessionScreen(dayIndex: 0),
+      expectText: 'Rest between sets',
+      setup: (s) => s.addToPlan(0, kExercises.first),
+      interact: (tester) async {
+    await tester.tap(find.byTooltip('Mark set 1 done').first);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('Rest  '), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+    expect(find.textContaining('Rest  '), findsNothing);
+  });
   screenTest('WOD generator', () => const WodGeneratorScreen(),
       expectText: 'WOD generator');
   screenTest('Fuel', () => const NutritionScreen(embedded: true),
@@ -154,7 +167,7 @@ void main() {
   screenTest('Market', () => const StoreScreen(), expectText: 'Plan market');
   screenTest('Market view modes', () => const StoreScreen(),
       expectText: 'Plan market', interact: (tester) async {
-    for (final label in ['List view', 'Grid view', 'Cards view']) {
+    for (final label in ['Grid view', 'List view']) {
       await tester.tap(find.byTooltip(label));
       await tester.pump(const Duration(milliseconds: 300));
     }

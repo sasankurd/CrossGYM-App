@@ -42,6 +42,13 @@ class _ExercisePicker extends StatefulWidget {
 class _ExercisePickerState extends State<_ExercisePicker> {
   WorkoutType? _type;
   String? _sub; // null means "All"
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,13 +94,35 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: type == null
+                    ? 'Search all exercises'
+                    : 'Search ${type.label.toLowerCase()} exercises',
+                prefixIcon: const Icon(Icons.search),
+                isDense: true,
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(_search.clear),
+                      ),
+              ),
+            ),
             const SizedBox(height: 12),
-            if (type == null)
+            if (_search.text.trim().isNotEmpty)
+              Expanded(child: _results(type))
+            else if (type == null)
               Expanded(child: _disciplines())
             else ...[
               _subPills(type),
               const SizedBox(height: 12),
-              Expanded(child: _grid(type)),
+              Expanded(child: _grid(exercisesFor(type).where((e) => _sub == null || e.sub == _sub).toList())),
             ],
           ],
         ),
@@ -170,10 +199,26 @@ class _ExercisePickerState extends State<_ExercisePicker> {
     );
   }
 
-  Widget _grid(WorkoutType type) {
-    final items = exercisesFor(type)
-        .where((e) => _sub == null || e.sub == _sub)
-        .toList();
+  /// Exercises matching the search, in the open discipline or in all.
+  Widget _results(WorkoutType? type) {
+    final q = _search.text.trim().toLowerCase();
+    final items = [
+      for (final e in (type == null ? kExercises : exercisesFor(type)))
+        if (e.name.toLowerCase().contains(q) ||
+            e.sub.toLowerCase().contains(q) ||
+            e.type.label.toLowerCase().contains(q))
+          e,
+    ];
+    if (items.isEmpty) {
+      return Center(
+        child: Text('No exercise matches "${_search.text.trim()}".',
+            style: const TextStyle(color: AppColors.gray400)),
+      );
+    }
+    return _grid(items);
+  }
+
+  Widget _grid(List<Exercise> items) {
     return GridView.builder(
       padding: const EdgeInsets.only(bottom: 16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

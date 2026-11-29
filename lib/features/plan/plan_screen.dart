@@ -10,6 +10,7 @@ import 'exercise_picker.dart';
 import '../records/records_widgets.dart';
 import 'program_picker.dart';
 import 'wod_screen.dart';
+import 'workout_session_screen.dart';
 
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
@@ -153,6 +154,15 @@ class _PlanScreenState extends State<PlanScreen> {
         const SizedBox(height: 12),
         _DayHeader(dayIndex: _day, day: day, isNext: _day == program.nextDay),
         const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: items.isEmpty
+              ? null
+              : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => WorkoutSessionScreen(dayIndex: _day))),
+          icon: const Icon(Icons.play_arrow),
+          label: const Text('Start workout'),
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(

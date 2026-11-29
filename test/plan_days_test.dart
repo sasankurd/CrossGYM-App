@@ -119,4 +119,15 @@ void main() {
     expect(b.planFor(0).length, 1);
     expect(b.planFor(0).first.sets.first.reps, 12);
   });
+
+  test('finishing a workout keeps its duration; rest time is limited', () {
+    final s = fresh();
+    s.addToPlan(0, kExercises.first);
+    s.completeDay(0, durationSec: 1805);
+    expect(s.records.first.durationSec, 1805);
+    s.setRestSeconds(5);
+    expect(s.restSeconds, 10);
+    s.setRestSeconds(75);
+    expect(s.restSeconds, 75);
+  });
 }

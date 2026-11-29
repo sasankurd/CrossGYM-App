@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/message_icon.dart';
 import '../../core/tokens.dart';
 import '../profile/connections_screen.dart';
 import '../profile/photo_picker.dart';
@@ -88,7 +89,7 @@ class _CommunityTabState extends State<CommunityTab> {
                   MaterialPageRoute<void>(
                       builder: (_) => const MessagesScreen()),
                 ),
-                icon: const Icon(Icons.mail_outline, color: AppColors.text),
+                icon: const MessageIcon(color: AppColors.text),
               ),
               PopupMenuButton<String>(
                 tooltip: 'More',

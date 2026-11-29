@@ -15,7 +15,7 @@ class StoreScreen extends StatefulWidget {
 
 class _StoreScreenState extends State<StoreScreen> {
   int _tab = 0;
-  PlanView _view = PlanView.cards;
+  PlanView _view = PlanView.list;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +222,6 @@ class _PlanCover extends StatelessWidget {
 
 /// How plans are laid out in the market.
 enum PlanView {
-  cards('Cards', Icons.view_agenda_outlined),
   list('List', Icons.view_list),
   grid('Grid', Icons.grid_view);
 
@@ -265,15 +264,6 @@ class _PlanList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (view) {
-      case PlanView.cards:
-        return Column(
-          children: [
-            for (final p in plans) ...[
-              _PlanCard(plan: p),
-              const SizedBox(height: 12),
-            ],
-          ],
-        );
       case PlanView.list:
         return Column(
           children: [

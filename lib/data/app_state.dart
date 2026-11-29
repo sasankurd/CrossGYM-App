@@ -944,6 +944,16 @@ class AppState extends ChangeNotifier {
     _programsChanged();
   }
 
+  /// Rest between sets during a workout, in seconds. Saved on this device.
+  int get restSeconds => _prefs?.getInt('restSeconds') ?? _rest;
+  int _rest = 90;
+
+  void setRestSeconds(int seconds) {
+    _rest = seconds.clamp(10, 600);
+    _prefs?.setInt('restSeconds', _rest);
+    notifyListeners();
+  }
+
   void addSet(PlannedExercise p) {
     final last = p.sets.isEmpty ? SetEntry() : p.sets.last;
     p.sets.add(SetEntry(reps: last.reps, kg: last.kg));
@@ -968,12 +978,13 @@ class AppState extends ChangeNotifier {
 
   /// Logs one session for a plan day and moves "next day" forward.
   /// Returns the type logged, or null when the day is empty.
-  WorkoutType? completeDay(int day) {
+  WorkoutType? completeDay(int day, {int? durationSec}) {
     final d = _dayAt(day);
     if (d == null || d.items.isEmpty) return null;
     final type = d.effectiveType;
     final p = activeProgram;
-    final logId = logWorkout(type, title: '${p.name} - ${d.name}');
+    final logId = logWorkout(type,
+        title: '${p.name} - ${d.name}', durationSec: durationSec);
     _lastComplete = (logId: logId, programId: p.id, previousNext: p.nextDay);
     p.nextDay = (day + 1) % p.days.length;
     _programsChanged();
@@ -1138,10 +1149,11 @@ class AppState extends ChangeNotifier {
   // ---- actions -------------------------------------------------------------
 
   /// Logs a session and returns its id.
-  String logWorkout(WorkoutType type, {String? title}) {
+  String logWorkout(WorkoutType type, {String? title, int? durationSec}) {
     final now = DateTime.now();
     final logId = 'w${now.microsecondsSinceEpoch}';
-    _logs.add(WorkoutLog(type, now, id: logId, title: title));
+    _logs.add(WorkoutLog(type, now,
+        id: logId, title: title, durationSec: durationSec));
     me.workouts = totalWorkouts;
     _saveLogs();
     notifyListeners();
