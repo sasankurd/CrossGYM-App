@@ -7,7 +7,6 @@ import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../watch/heart_widgets.dart';
 import 'exercise_picker.dart';
-import '../records/records_widgets.dart';
 import 'program_picker.dart';
 import '../../data/format.dart';
 import 'share_plan_sheet.dart';

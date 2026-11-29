@@ -4,7 +4,6 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/analysis.dart';
 import '../../data/app_state.dart';
-import '../../data/models.dart';
 
 enum _Measure { volume, weight }
 
