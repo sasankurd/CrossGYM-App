@@ -7,6 +7,7 @@ import '../../data/nutrition.dart';
 import 'add_food_sheet.dart';
 import 'calorie_charts.dart';
 import 'calorie_summary.dart';
+import 'food_image.dart';
 
 /// The calorie tracker: one day at a time, grouped by meal.
 class NutritionScreen extends StatefulWidget {
@@ -171,7 +172,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
             child: Row(
               children: [
                 if (f.emoji != null) ...[
-                  FoodPicture(f.emoji!, size: 36),
+                  f.food != null
+                      ? FoodImage(foodName: f.food!, emoji: f.emoji!, size: 40)
+                      : FoodPicture(f.emoji!, size: 40),
                   const SizedBox(width: 12),
                 ],
                 Expanded(

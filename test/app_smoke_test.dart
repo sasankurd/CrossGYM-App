@@ -1,3 +1,4 @@
+import 'package:crossgym/data/food_photos.dart';
 import 'package:crossgym/features/plan/wod_screen.dart';
 import 'package:crossgym/features/social/social_screen.dart';
 import 'package:crossgym/core/theme.dart';
@@ -94,6 +95,9 @@ void screenTest(String name, Widget Function() build,
 }
 
 void main() {
+  // Tests never reach the network.
+  FoodPhotoService.instance = FoodPhotoService();
+
   screenTest('sign in screen', () => const AuthScreen(),
       expectText: 'Create your account', signedIn: false);
   screenTest('first-run questions', () => const OnboardingScreen(),

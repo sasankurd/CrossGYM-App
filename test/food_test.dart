@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
+import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/nutrition.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -45,5 +49,16 @@ void main() {
         at: DateTime(2026, 1, 1),
         emoji: '🥬');
     expect(FoodEntry.fromJson(e.toJson()).emoji, '🥬');
+  });
+
+  test('your own food photos are kept per account', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final a = AppState(prefs: prefs)..continueAsGuest();
+    a.setFoodPhoto('Banana', Uint8List.fromList([1, 2, 3]));
+    final b = AppState(prefs: prefs);
+    expect(b.foodPhotoOf('Banana'), Uint8List.fromList([1, 2, 3]));
+    b.setFoodPhoto('Banana', null);
+    expect(b.foodPhotoOf('Banana'), isNull);
   });
 }

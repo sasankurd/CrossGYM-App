@@ -182,9 +182,13 @@ class FoodEntry {
     this.carbs = 0,
     this.fat = 0,
     this.emoji,
+    this.food,
   });
 
   final String id;
+
+  /// Name in the food list, used to find its photo.
+  final String? food;
 
   /// Picture of the food, when it came from the food list.
   final String? emoji;
@@ -206,6 +210,7 @@ class FoodEntry {
         'meal': meal.name,
         'at': at.toIso8601String(),
         if (emoji != null) 'e': emoji,
+        if (food != null) 'fn': food,
       };
 
   factory FoodEntry.fromJson(Map<String, dynamic> j) => FoodEntry(
@@ -218,6 +223,7 @@ class FoodEntry {
         meal: Meal.values.byName(j['meal'] as String),
         at: DateTime.parse(j['at'] as String),
         emoji: j['e'] as String?,
+        food: j['fn'] as String?,
       );
 }
 

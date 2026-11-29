@@ -11,6 +11,7 @@ import '../../data/photo.dart';
 Future<Uint8List?> pickPhoto(
   BuildContext context, {
   required bool square,
+  int size = 256,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
@@ -20,7 +21,7 @@ Future<Uint8List?> pickPhoto(
     );
     final bytes = result?.files.single.bytes;
     if (bytes == null) return null;
-    return await shrinkImage(bytes, square: square);
+    return await shrinkImage(bytes, square: square, size: size);
   } on Object {
     messenger.showSnackBar(const SnackBar(
         content: Text('That file could not be read as a picture.')));

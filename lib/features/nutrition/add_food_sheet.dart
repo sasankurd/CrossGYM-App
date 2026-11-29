@@ -4,6 +4,8 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
 import '../../data/nutrition.dart';
+import '../profile/photo_picker.dart';
+import 'food_image.dart';
 
 /// Opens the add-food sheet for [day].
 Future<void> showAddFoodSheet(BuildContext context, DateTime day) =>
@@ -191,7 +193,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                         final f = foods[i];
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: FoodPicture(f.emoji),
+                          leading: FoodImage(foodName: f.name, emoji: f.emoji),
                           title: Text(f.name),
                           subtitle: Text(_portionHint(f)),
                           trailing: Row(
@@ -286,26 +288,6 @@ String _portionHint(FoodItem f) => [
       if (f.hasQuantity) f.unit!,
     ].join(' / ');
 
-/// A food's picture: an emoji on a soft tile.
-class FoodPicture extends StatelessWidget {
-  const FoodPicture(this.emoji, {super.key, this.size = 40});
-
-  final String emoji;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.container,
-          borderRadius: BorderRadius.circular(size * 0.3),
-        ),
-        child: Text(emoji, style: TextStyle(fontSize: size * 0.55)),
-      );
-}
-
 enum _Mode {
   weight('Weight'),
   plate('Plate'),
@@ -350,6 +332,13 @@ class _PortionSheetState extends State<_PortionSheet> {
     super.dispose();
   }
 
+  Future<void> _changePhoto() async {
+    final png = await pickPhoto(context, square: true, size: 128);
+    if (png != null && mounted) {
+      setState(() => widget.state.setFoodPhoto(widget.food.name, png));
+    }
+  }
+
   double get _gramsValue => double.tryParse(_grams.text.trim()) ?? 0;
 
   Macros get _macros => switch (_mode) {
@@ -380,6 +369,7 @@ class _PortionSheetState extends State<_PortionSheet> {
       fat: m.fat,
       meal: widget.meal,
       emoji: widget.food.emoji,
+      food: widget.food.name,
       at: widget.when,
     );
     Navigator.of(context).pop(widget.food.name);
@@ -400,12 +390,47 @@ class _PortionSheetState extends State<_PortionSheet> {
           children: [
             Row(
               children: [
-                FoodPicture(f.emoji, size: 52),
+                GestureDetector(
+                  onTap: _changePhoto,
+                  child: Stack(
+                    children: [
+                      FoodImage(foodName: f.name, emoji: f.emoji, size: 64),
+                      const Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: CircleAvatar(
+                          radius: 11,
+                          backgroundColor: AppColors.canvas,
+                          child: Icon(Icons.photo_camera,
+                              size: 13, color: AppColors.text),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(child: Text(f.name, style: text.titleLarge)),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Photos: Wikipedia and Wikimedia Commons. Tap the camera '
+                    'to use your own.',
+                    style: text.bodySmall?.copyWith(color: AppColors.gray400),
+                  ),
+                ),
+                if (widget.state.foodPhotoOf(f.name) != null)
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => widget.state.setFoodPhoto(f.name, null)),
+                    child: const Text('Remove mine'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
             if (_modes.length > 1)
               Wrap(
                 spacing: 8,

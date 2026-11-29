@@ -156,6 +156,7 @@ class AppState extends ChangeNotifier {
   /// Loads this account's photo, posts, comments and seen medals.
   void _loadSocial(String id) {
     me.photo = null;
+    _loadFoodPhotos(id);
     final savedBio = _prefs?.getString('bio:$id');
     if (savedBio != null && savedBio.trim().isNotEmpty) me.bio = savedBio;
     _posts.removeWhere((p) => p.authorId == meId);
@@ -361,6 +362,7 @@ class AppState extends ChangeNotifier {
     double carbs = 0,
     double fat = 0,
     String? emoji,
+    String? food,
     DateTime? at,
   }) {
     final trimmed = name.trim();
@@ -376,9 +378,53 @@ class AppState extends ChangeNotifier {
       meal: meal,
       at: when,
       emoji: emoji,
+      food: food,
     ));
     _saveFoods();
     notifyListeners();
+  }
+
+  /// Your own pictures of foods, by food name. Saved per account.
+  final Map<String, Uint8List> _foodPhotos = {};
+
+  Uint8List? foodPhotoOf(String foodName) => _foodPhotos[foodName];
+
+  /// Sets (or with null, removes) your picture of a food. Keeps the 40 most
+  /// recent so the saved data stays small.
+  void setFoodPhoto(String foodName, Uint8List? png) {
+    if (png == null) {
+      _foodPhotos.remove(foodName);
+    } else {
+      _foodPhotos.remove(foodName);
+      _foodPhotos[foodName] = png;
+      while (_foodPhotos.length > 40) {
+        _foodPhotos.remove(_foodPhotos.keys.first);
+      }
+    }
+    final id = _account?.id;
+    if (id != null) {
+      try {
+        _prefs?.setString('foodphotos:$id', jsonEncode({
+          for (final e in _foodPhotos.entries) e.key: base64Encode(e.value),
+        }));
+      } on Object {
+        // Storage full: the picture stays for this session only.
+      }
+    }
+    notifyListeners();
+  }
+
+  void _loadFoodPhotos(String id) {
+    _foodPhotos.clear();
+    final raw = _prefs?.getString('foodphotos:$id');
+    if (raw == null) return;
+    try {
+      (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) {
+        _foodPhotos[k] = base64Decode(v as String);
+      });
+    } on Object {
+      _foodPhotos.clear();
+    }
   }
 
   void removeFood(String id) {
