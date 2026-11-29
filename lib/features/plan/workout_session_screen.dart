@@ -24,38 +24,84 @@ class WorkoutSessionScreen extends StatefulWidget {
 class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   static const _restChoices = [30, 45, 60, 90, 120, 180];
 
-  final _started = DateTime.now();
-  final Set<SetEntry> _done = {};
-  final Set<int> _doneWod = {};
+  late final AppState _state;
+  late final WorkoutSession _session;
+  bool _ready = false;
+  bool _paused = false;
   Timer? _ticker;
-  int _elapsed = 0;
+  DateTime _lastTick = DateTime.now();
+  double _acc = 0;
   DateTime? _restEnd;
   bool _restBuzzed = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    _ready = true;
+    _state = AppScope.of(context);
+    final day = _state.activeProgram.days[widget.dayIndex];
+    final existing = _state.session;
+    if (existing != null &&
+        existing.dayId == day.id &&
+        existing.programId == _state.activeProgram.id) {
+      // A saved workout: it opens paused until the person resumes it.
+      _session = existing;
+      _paused = true;
+    } else {
+      // A new workout starts straight away.
+      _session = _state.startSession(widget.dayIndex);
+      _resume();
+    }
+    _acc = _session.elapsed.toDouble();
+  }
+
+  void _resume() {
+    _paused = false;
+    _session.active = true;
+    _lastTick = DateTime.now();
+    _acc = _session.elapsed.toDouble();
+    _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  void _pause() {
+    _ticker?.cancel();
+    _ticker = null;
+    _session.active = false;
+    _paused = true;
+    _state.saveSession();
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    if (_ready && _state.session == _session) {
+      // Leaving the screen pauses the workout; it stays saved.
+      _session.active = false;
+      _state.saveSession();
+    }
     super.dispose();
   }
 
   void _tick() {
     if (!mounted) return;
+    final now = DateTime.now();
+    _acc += now.difference(_lastTick).inMilliseconds / 1000;
+    _lastTick = now;
     final end = _restEnd;
     setState(() {
-      _elapsed = DateTime.now().difference(_started).inSeconds;
-      if (end != null && !_restBuzzed && !end.isAfter(DateTime.now())) {
+      _session.elapsed = _acc.floor();
+      if (end != null && !_restBuzzed && !end.isAfter(now)) {
         _restBuzzed = true;
         HapticFeedback.heavyImpact();
         SystemSound.play(SystemSoundType.alert);
       }
     });
+    _state.saveSession();
   }
+
+  int get _elapsed => _session.elapsed;
 
   /// Whole seconds of rest left, rounded up. Zero when over or not resting.
   int get _restLeft {
@@ -70,45 +116,64 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     _restBuzzed = false;
   }
 
-  void _toggleSet(SetEntry s, int restSeconds) {
+  void _toggleSet(String key, int restSeconds) {
     setState(() {
-      if (_done.remove(s)) return;
-      _done.add(s);
+      if (_session.doneSets.remove(key)) {
+        _state.saveSession();
+        return;
+      }
+      _session.doneSets.add(key);
       _startRest(restSeconds);
+      _state.saveSession();
     });
   }
 
   int _totalSets(List<PlannedExercise> items) =>
       items.where((p) => !p.isWod).fold(0, (n, p) => n + p.sets.length);
 
-  Future<bool> _confirmLeave() async {
-    final leave = await showDialog<bool>(
+  Future<void> _discard() async {
+    final nav = Navigator.of(context);
+    final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Leave this workout?'),
-        content: const Text('Your ticked sets will not be logged.'),
+        title: const Text('Discard this workout?'),
+        content: const Text('Your time and ticked sets will be lost.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Keep going'),
+            child: const Text('Keep it'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Leave'),
+            child: const Text('Discard'),
           ),
         ],
       ),
     );
-    return leave ?? false;
+    if (ok == true) {
+      _ticker?.cancel();
+      _state.endSession();
+      nav.pop();
+    }
   }
 
-  void _finish(AppState state) {
+  void _finish(AppState state, List<PlannedExercise> items) {
     final messenger = ScaffoldMessenger.of(context);
-    final sets = _done.length;
-    final volume =
-        _done.fold<double>(0, (v, s) => v + s.reps * s.kg).round();
-    final seconds = DateTime.now().difference(_started).inSeconds;
+    final seconds = _session.elapsed;
+    var sets = 0;
+    var volume = 0.0;
+    for (final p in items) {
+      if (p.isWod) continue;
+      for (var i = 0; i < p.sets.length; i++) {
+        if (_session.doneSets.contains('${p.id}:$i')) {
+          sets++;
+          volume += p.sets[i].reps * p.sets[i].kg;
+        }
+      }
+    }
+    _ticker?.cancel();
     final type = state.completeDay(widget.dayIndex, durationSec: seconds);
+    state.endSession();
     Navigator.of(context).pop();
     if (type == null) return;
     messenger
@@ -116,7 +181,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       ..showSnackBar(SnackBar(
         content: Text(
           'Workout logged: ${formatDuration(seconds)}, $sets sets'
-          '${volume > 0 ? ', $volume kg lifted' : ''}',
+          '${volume.round() > 0 ? ', ${volume.round()} kg lifted' : ''}',
         ),
         action: SnackBarAction(label: 'Undo', onPressed: state.undoCompleteDay),
       ));
@@ -136,19 +201,18 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final restLeft = _restLeft;
     final resting = _restEnd != null;
     final total = _totalSets(items);
-    final progress = _done.length + _doneWod.length;
+    final progress = _session.doneSets.length + _session.doneWod.length;
 
-    return PopScope(
-      canPop: progress == 0,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        final navigator = Navigator.of(context);
-        if (await _confirmLeave()) navigator.pop();
-      },
-      child: Scaffold(
+    return Stack(
+      children: [        Scaffold(
         appBar: AppBar(
           title: Text(day.name),
           actions: [
+            IconButton(
+              tooltip: 'Pause workout',
+              onPressed: () => setState(_pause),
+              icon: const Icon(Icons.pause_circle_outline),
+            ),
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: Center(
@@ -219,11 +283,14 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                   for (final p in items) ...[
                     _ExerciseBlock(
                       planned: p,
-                      done: _done,
-                      wodDone: _doneWod.contains(p.id),
-                      onToggleSet: (s) => _toggleSet(s, rest),
+                      done: _session.doneSets,
+                      wodDone: _session.doneWod.contains(p.id),
+                      onToggleSet: (key) => _toggleSet(key, rest),
                       onToggleWod: () => setState(() {
-                        if (!_doneWod.remove(p.id)) _doneWod.add(p.id);
+                        if (!_session.doneWod.remove(p.id)) {
+                          _session.doneWod.add(p.id);
+                        }
+                        _state.saveSession();
                       }),
                     ),
                     const SizedBox(height: 12),
@@ -245,7 +312,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => _finish(state),
+                    onPressed: () => _finish(state, items),
                     icon: const Icon(Icons.flag),
                     label: Text('Finish workout  ($progress/'
                         '${total + items.where((p) => p.isWod).length} done)'),
@@ -256,6 +323,51 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ],
         ),
       ),
+        if (_paused)
+          Positioned.fill(
+            child: ColoredBox(
+              color: Colors.black.withValues(alpha: 0.78),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: NeoCard(
+                    radius: 24,
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.pause_circle_outline,
+                            size: 44, color: AppColors.gray300),
+                        const SizedBox(height: 8),
+                        Text('Workout paused', style: text.titleLarge),
+                        const SizedBox(height: 4),
+                        Text(formatDuration(_elapsed),
+                            style: mono(size: 30, weight: FontWeight.w700)),
+                        const SizedBox(height: 4),
+                        Text(
+                          'The clock is stopped until you resume.',
+                          textAlign: TextAlign.center,
+                          style: text.bodySmall
+                              ?.copyWith(color: AppColors.gray400),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () => setState(_resume),
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('Resume workout'),
+                        ),
+                        TextButton(
+                          onPressed: _discard,
+                          child: const Text('Discard workout'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -310,9 +422,9 @@ class _ExerciseBlock extends StatelessWidget {
   });
 
   final PlannedExercise planned;
-  final Set<SetEntry> done;
+  final Set<String> done;
   final bool wodDone;
-  final ValueChanged<SetEntry> onToggleSet;
+  final ValueChanged<String> onToggleSet;
   final VoidCallback onToggleWod;
 
   @override
@@ -348,8 +460,8 @@ class _ExerciseBlock extends StatelessWidget {
               _SessionSet(
                 index: i,
                 set: planned.sets[i],
-                done: done.contains(planned.sets[i]),
-                onToggle: () => onToggleSet(planned.sets[i]),
+                done: done.contains('${planned.id}:$i'),
+                onToggle: () => onToggleSet('${planned.id}:$i'),
               ),
             Align(
               alignment: Alignment.centerLeft,

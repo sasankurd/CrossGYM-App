@@ -41,6 +41,7 @@ class AppUser {
     this.workouts = 0,
     this.seedPoints = 0,
     this.photo,
+    this.cover,
   });
 
   final String id;
@@ -58,6 +59,9 @@ class AppUser {
 
   /// Profile picture (a small PNG), or null to show the initial.
   Uint8List? photo;
+
+  /// Cover picture behind the name on the profile (a PNG), or null.
+  Uint8List? cover;
 }
 
 class Plan {
@@ -389,5 +393,48 @@ class Comment {
         authorId: j['author'] as String,
         text: j['text'] as String,
         at: DateTime.parse(j['at'] as String),
+      );
+}
+
+/// A workout in progress on one plan day. Saved on the device so closing the
+/// tab only pauses it: the clock stays where it was until it is resumed.
+class WorkoutSession {
+  WorkoutSession({
+    required this.programId,
+    required this.dayId,
+    this.elapsed = 0,
+    Set<String>? doneSets,
+    Set<int>? doneWod,
+  })  : doneSets = doneSets ?? {},
+        doneWod = doneWod ?? {};
+
+  final String programId;
+  final String dayId;
+
+  /// Seconds of workout time so far, not counting paused time.
+  int elapsed;
+
+  /// Ticked sets, as "plannedExerciseId:setIndex".
+  final Set<String> doneSets;
+  final Set<int> doneWod;
+
+  /// True while a workout screen is running the clock. Not saved: a session
+  /// loaded from storage always starts paused.
+  bool active = false;
+
+  Map<String, dynamic> toJson() => {
+        'p': programId,
+        'd': dayId,
+        'e': elapsed,
+        's': doneSets.toList(),
+        'w': doneWod.toList(),
+      };
+
+  factory WorkoutSession.fromJson(Map<String, dynamic> j) => WorkoutSession(
+        programId: j['p'] as String,
+        dayId: j['d'] as String,
+        elapsed: (j['e'] as num).toInt(),
+        doneSets: {for (final x in j['s'] as List<dynamic>) x as String},
+        doneWod: {for (final x in j['w'] as List<dynamic>) (x as num).toInt()},
       );
 }

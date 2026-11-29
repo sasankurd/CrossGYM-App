@@ -150,12 +150,22 @@ class AppState extends ChangeNotifier {
     }
     _loadSocial(a.id);
     _loadPrograms(a.id);
+    _loadSession(a.id);
     notifyListeners();
   }
 
   /// Loads this account's photo, posts, comments and seen medals.
   void _loadSocial(String id) {
     me.photo = null;
+    me.cover = null;
+    final coverRaw = _prefs?.getString('cover:$id');
+    if (coverRaw != null) {
+      try {
+        me.cover = base64Decode(coverRaw);
+      } on Object {
+        me.cover = null;
+      }
+    }
     _loadFoodPhotos(id);
     final savedBio = _prefs?.getString('bio:$id');
     if (savedBio != null && savedBio.trim().isNotEmpty) me.bio = savedBio;
@@ -469,6 +479,24 @@ class AppState extends ChangeNotifier {
         for (final id in _myFollowers)
           if (_users[id] != null) _users[id]!,
       ];
+
+  /// Sets (or with null, removes) the cover picture behind your name.
+  void setMyCover(Uint8List? png) {
+    me.cover = png;
+    final id = _account?.id;
+    if (id != null) {
+      try {
+        if (png == null) {
+          _prefs?.remove('cover:$id');
+        } else {
+          _prefs?.setString('cover:$id', base64Encode(png));
+        }
+      } on Object {
+        // Storage full: the cover stays for this session only.
+      }
+    }
+    notifyListeners();
+  }
 
   void setMyBio(String bio) {
     final trimmed = bio.trim();
@@ -976,6 +1004,62 @@ class AppState extends ChangeNotifier {
     _programsChanged();
   }
 
+  // ---- workout in progress ---------------------------------------------------
+
+  /// The workout in progress, running or paused, or null.
+  WorkoutSession? session;
+
+  /// Index of the session's day in the active program, or null when the
+  /// session belongs to another program or its day was deleted.
+  int? get sessionDayIndex {
+    final s = session;
+    if (s == null || s.programId != _activeProgramId) return null;
+    final i = activeProgram.days.indexWhere((d) => d.id == s.dayId);
+    return i < 0 ? null : i;
+  }
+
+  WorkoutSession startSession(int dayIndex) {
+    final day = _dayAt(dayIndex)!;
+    final s = WorkoutSession(programId: activeProgram.id, dayId: day.id);
+    session = s;
+    saveSession();
+    notifyListeners();
+    return s;
+  }
+
+  /// Writes the session to storage (called as the clock ticks).
+  void saveSession() {
+    final id = _account?.id;
+    if (id == null) return;
+    final s = session;
+    try {
+      if (s == null) {
+        _prefs?.remove('wsession:$id');
+      } else {
+        _prefs?.setString('wsession:$id', jsonEncode(s.toJson()));
+      }
+    } on Object {
+      // Storage full: the workout keeps running in memory.
+    }
+  }
+
+  void endSession() {
+    session = null;
+    saveSession();
+    notifyListeners();
+  }
+
+  void _loadSession(String id) {
+    session = null;
+    final raw = _prefs?.getString('wsession:$id');
+    if (raw == null) return;
+    try {
+      session = WorkoutSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } on Object {
+      session = null;
+    }
+  }
+
   /// Logs one session for a plan day and moves "next day" forward.
   /// Returns the type logged, or null when the day is empty.
   WorkoutType? completeDay(int day, {int? durationSec}) {
@@ -986,6 +1070,10 @@ class AppState extends ChangeNotifier {
     final logId = logWorkout(type,
         title: '${p.name} - ${d.name}', durationSec: durationSec);
     _lastComplete = (logId: logId, programId: p.id, previousNext: p.nextDay);
+    if (session?.dayId == d.id) {
+      session = null;
+      saveSession();
+    }
     p.nextDay = (day + 1) % p.days.length;
     _programsChanged();
     return type;

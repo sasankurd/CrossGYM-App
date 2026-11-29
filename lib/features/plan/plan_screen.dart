@@ -9,6 +9,8 @@ import '../watch/heart_widgets.dart';
 import 'exercise_picker.dart';
 import '../records/records_widgets.dart';
 import 'program_picker.dart';
+import '../../data/format.dart';
+import 'share_plan_sheet.dart';
 import 'wod_screen.dart';
 import 'workout_session_screen.dart';
 
@@ -23,6 +25,47 @@ class _PlanScreenState extends State<PlanScreen> {
   int _day = 0;
   String _programId = '';
   int _lastNext = -1;
+
+  /// Opens the workout screen. A workout already in progress on another day
+  /// has to be resumed or discarded first.
+  Future<void> _start(AppState state) async {
+    final other = state.sessionDayIndex;
+    final navigator = Navigator.of(context);
+    if (other != null && other != _day) {
+      final otherName = state.activeProgram.days[other].name;
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('A workout is in progress'),
+          content: Text('$otherName is paused. Resume it, or discard it '
+              'and start ${state.activeProgram.days[_day].name}.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop('discard'),
+              child: const Text('Discard and start'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop('resume'),
+              child: Text('Resume $otherName'),
+            ),
+          ],
+        ),
+      );
+      if (choice == null) return;
+      if (choice == 'resume') {
+        setState(() => _day = other);
+        await navigator.push(MaterialPageRoute<void>(
+            builder: (_) => WorkoutSessionScreen(dayIndex: other)));
+        return;
+      }
+      state.endSession();
+    } else if (state.session != null && other == null) {
+      // The saved workout belongs to a program or day that is gone.
+      state.endSession();
+    }
+    await navigator.push(MaterialPageRoute<void>(
+        builder: (_) => WorkoutSessionScreen(dayIndex: _day)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +130,11 @@ class _PlanScreenState extends State<PlanScreen> {
                 ),
               ),
               const Pill('CHANGE', icon: Icons.swap_horiz),
+              IconButton(
+                tooltip: 'Share this program',
+                onPressed: () => shareProgram(context, state.activeProgram),
+                icon: const Icon(Icons.ios_share, color: AppColors.gray300),
+              ),
             ],
           ),
         ),
@@ -155,12 +203,13 @@ class _PlanScreenState extends State<PlanScreen> {
         _DayHeader(dayIndex: _day, day: day, isNext: _day == program.nextDay),
         const SizedBox(height: 16),
         FilledButton.icon(
-          onPressed: items.isEmpty
-              ? null
-              : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => WorkoutSessionScreen(dayIndex: _day))),
+          onPressed: items.isEmpty ? null : () => _start(state),
           icon: const Icon(Icons.play_arrow),
-          label: const Text('Start workout'),
+          label: Text(
+            state.sessionDayIndex == _day
+                ? 'Resume workout (${formatDuration(state.session!.elapsed)})'
+                : 'Start workout',
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -582,6 +631,12 @@ class _DayHeader extends StatelessWidget {
                   onPressed: () => state.setNextDay(dayIndex),
                   child: const Text('Do this next'),
                 ),
+              IconButton(
+                tooltip: 'Share this day',
+                onPressed: () =>
+                    sharePlanDay(context, state.activeProgram, day),
+                icon: const Icon(Icons.ios_share, color: AppColors.gray300),
+              ),
               IconButton(
                 tooltip: 'Rename day',
                 onPressed: () => _rename(context),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/shell_nav.dart';
+import '../plan/share_plan_sheet.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
@@ -390,13 +391,25 @@ class _LaunchTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(type.icon, color: color, size: 22),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(type.icon, color: color, size: 22),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Share next workout',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => sharePlanDay(context, program, day),
+                    icon: const Icon(Icons.ios_share,
+                        size: 20, color: AppColors.gray300),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Text(title,

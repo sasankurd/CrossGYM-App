@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/data/models.dart';
@@ -129,5 +131,39 @@ void main() {
     expect(s.restSeconds, 10);
     s.setRestSeconds(75);
     expect(s.restSeconds, 75);
+  });
+
+  test('a workout in progress survives a restart, paused', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final a = AppState(prefs: prefs)..continueAsGuest();
+    a.addToPlan(0, kExercises.first);
+    final id = a.planFor(0).first.id;
+    final s = a.startSession(0);
+    s.active = true;
+    s.elapsed = 754;
+    s.doneSets.add('$id:0');
+    a.saveSession();
+
+    final b = AppState(prefs: prefs);
+    expect(b.session, isNotNull);
+    expect(b.session!.elapsed, 754);
+    expect(b.session!.doneSets, {'$id:0'});
+    expect(b.session!.active, isFalse); // paused until resumed
+    expect(b.sessionDayIndex, 0);
+
+    b.completeDay(0, durationSec: 800);
+    expect(b.session, isNull);
+    expect(AppState(prefs: prefs).session, isNull);
+  });
+
+  test('cover photo is kept per account', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final a = AppState(prefs: prefs)..continueAsGuest();
+    a.setMyCover(Uint8List.fromList([9, 8, 7]));
+    expect(AppState(prefs: prefs).me.cover, Uint8List.fromList([9, 8, 7]));
+    a.setMyCover(null);
+    expect(AppState(prefs: prefs).me.cover, isNull);
   });
 }

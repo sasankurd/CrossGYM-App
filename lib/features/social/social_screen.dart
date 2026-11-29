@@ -230,99 +230,162 @@ class MyProfileCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final followers = state.followerUsers;
     final following = state.followingUsers;
+    final primary = Theme.of(context).colorScheme.primary;
     return NeoCard(
       radius: 20,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => editProfilePhoto(context),
-                child: Stack(
-                  children: [
-                    UserAvatar(name: me.name, photo: me.photo, size: 72),
-                    const Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: CircleAvatar(
-                        radius: 12,
-                        backgroundColor: AppColors.container,
-                        child: Icon(Icons.photo_camera,
-                            size: 14, color: AppColors.text),
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Cover with the photo and name on top of it.
+            SizedBox(
+              height: 150,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (me.cover != null)
+                    Image.memory(me.cover!,
+                        fit: BoxFit.cover, gaplessPlayback: true)
+                  else
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            primary.withValues(alpha: 0.35),
+                            AppColors.container,
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(me.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleLarge),
-                    Text('@${me.handle}',
-                        style: mono(
-                            size: 12,
-                            weight: FontWeight.w500,
-                            color: AppColors.gray400)),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 20,
+                  // Darkens the bottom so the name stays readable.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0xCC000000)],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Change cover photo',
+                      onPressed: () => editCoverPhoto(context),
+                      icon: const Icon(Icons.image_outlined, size: 20),
+                    ),
+                  ),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 12,
+                    child: Row(
                       children: [
-                        _Count(
-                          label: 'Followers',
-                          value: followers.length,
-                          onTap: () =>
-                              _showPeople(context, 'Followers', followers),
+                        GestureDetector(
+                          onTap: () => editProfilePhoto(context),
+                          child: Stack(
+                            children: [
+                              UserAvatar(
+                                  name: me.name, photo: me.photo, size: 64),
+                              const Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: CircleAvatar(
+                                  radius: 11,
+                                  backgroundColor: AppColors.container,
+                                  child: Icon(Icons.photo_camera,
+                                      size: 13, color: AppColors.text),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        _Count(
-                          label: 'Following',
-                          value: following.length,
-                          onTap: () =>
-                              _showPeople(context, 'Following', following),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(me.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.titleLarge
+                                      ?.copyWith(color: Colors.white)),
+                              Text('@${me.handle}',
+                                  style: mono(
+                                      size: 12,
+                                      weight: FontWeight.w500,
+                                      color: Colors.white70)),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Followers are simulated in this demo.',
-            style: TextStyle(fontSize: 12, color: AppColors.gray400),
-          ),
-          const SizedBox(height: 8),
-          InkWell(
-            onTap: () => _editBio(context),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    me.bio,
-                    style: text.bodyMedium?.copyWith(
-                      color: me.bio == 'Add a bio'
-                          ? AppColors.gray400
-                          : AppColors.gray300,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 20,
+                    children: [
+                      _Count(
+                        label: 'Followers',
+                        value: followers.length,
+                        onTap: () =>
+                            _showPeople(context, 'Followers', followers),
+                      ),
+                      _Count(
+                        label: 'Following',
+                        value: following.length,
+                        onTap: () =>
+                            _showPeople(context, 'Following', following),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Followers are simulated in this demo.',
+                    style: TextStyle(fontSize: 12, color: AppColors.gray400),
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () => _editBio(context),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            me.bio,
+                            style: text.bodyMedium?.copyWith(
+                              color: me.bio == 'Add a bio'
+                                  ? AppColors.gray400
+                                  : AppColors.gray300,
+                            ),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 8),
+                          child: Icon(Icons.edit_outlined,
+                              size: 16, color: AppColors.gray400),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.edit_outlined,
-                      size: 16, color: AppColors.gray400),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

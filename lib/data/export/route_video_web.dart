@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'route_scene.dart';
 import 'route_video.dart';
@@ -132,6 +133,42 @@ class _WebVideo implements RouteVideo {
     data.setProperty('files'.toJS, <JSAny?>[file].toJS);
     data.setProperty('text'.toJS, message.toJS);
     return _share(data, checkFiles: true);
+  }
+}
+
+/// Opens [url] in a new browser tab. Returns false when it cannot.
+bool openUrl(String url) {
+  try {
+    globalContext.callMethodVarArgs<JSAny?>(
+        'open'.toJS, [url.toJS, '_blank'.toJS, 'noopener'.toJS]);
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
+/// Saves [bytes] as a file download. Returns false when it cannot.
+bool saveBytes(String fileName, Uint8List bytes, String mime) {
+  try {
+    final blob =
+        _Blob(<JSAny?>[bytes.toJS].toJS, _options({'type': mime}));
+    final url = globalContext
+        .getProperty<JSObject>('URL'.toJS)
+        .callMethodVarArgs<JSString>('createObjectURL'.toJS, [blob])
+        .toDart;
+    final doc = globalContext.getProperty<JSObject>('document'.toJS);
+    final a = doc.callMethodVarArgs<JSObject>('createElement'.toJS, ['a'.toJS]);
+    a.setProperty('href'.toJS, url.toJS);
+    a.setProperty('download'.toJS, fileName.toJS);
+    a.callMethodVarArgs<JSAny?>('click'.toJS);
+    Timer(const Duration(seconds: 30), () {
+      globalContext
+          .getProperty<JSObject>('URL'.toJS)
+          .callMethodVarArgs<JSAny?>('revokeObjectURL'.toJS, [url.toJS]);
+    });
+    return true;
+  } on Object {
+    return false;
   }
 }
 
