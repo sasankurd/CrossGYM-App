@@ -1018,12 +1018,13 @@ class AppState extends ChangeNotifier {
     return i < 0 ? null : i;
   }
 
+  /// Begins a workout on a day. It does not notify: it runs while the
+  /// workout screen is being built, and the screen reads the session itself.
   WorkoutSession startSession(int dayIndex) {
     final day = _dayAt(dayIndex)!;
     final s = WorkoutSession(programId: activeProgram.id, dayId: day.id);
     session = s;
     saveSession();
-    notifyListeners();
     return s;
   }
 
