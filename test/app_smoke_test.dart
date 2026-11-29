@@ -167,6 +167,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Preview with sample data'));
     await tester.pump();
+    await tester.drag(find.byType(ListView).first, const Offset(0, 5000));
+    await tester.pump();
     expect(find.textContaining('Sample data'), findsOneWidget);
   });
   screenTest('Workout session', () => const WorkoutSessionScreen(dayIndex: 0),
