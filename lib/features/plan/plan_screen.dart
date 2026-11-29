@@ -23,6 +23,7 @@ class PlanScreen extends StatefulWidget {
 
 class _PlanScreenState extends State<PlanScreen> {
   int _day = 0;
+  bool _showExercises = false;
   String _programId = '';
   int _lastNext = -1;
 
@@ -185,7 +186,10 @@ class _PlanScreenState extends State<PlanScreen> {
                       count: program.days[i].items.length,
                       selected: i == _day,
                       upNext: i == program.nextDay,
-                      onTap: () => setState(() => _day = i),
+                      onTap: () => setState(() {
+                        _day = i;
+                        _showExercises = false;
+                      }),
                     ),
                   ),
                 ),
@@ -196,7 +200,10 @@ class _PlanScreenState extends State<PlanScreen> {
                   count: -1,
                   selected: false,
                   upNext: false,
-                  onTap: () => setState(() => _day = state.addDay()),
+                  onTap: () => setState(() {
+                    _day = state.addDay();
+                    _showExercises = false;
+                  }),
                 ),
               ),
             ],
@@ -221,7 +228,10 @@ class _PlanScreenState extends State<PlanScreen> {
               child: FilledButton.icon(
                 onPressed: () => showExercisePicker(
                   context,
-                  onPick: (e) => state.addToPlan(_day, e),
+                  onPick: (e) {
+                    state.addToPlan(_day, e);
+                    setState(() => _showExercises = true);
+                  },
                 ),
                 icon: const Icon(Icons.add),
                 label: const Text('Add exercise'),
@@ -283,11 +293,21 @@ class _PlanScreenState extends State<PlanScreen> {
               ],
             ),
           )
-        else
-          for (final p in items) ...[
-            _PlannedCard(day: _day, planned: p),
-            const SizedBox(height: 10),
-          ],
+        else ...[
+          OutlinedButton.icon(
+            onPressed: () => setState(() => _showExercises = !_showExercises),
+            icon: Icon(_showExercises ? Icons.expand_less : Icons.expand_more),
+            label: Text(_showExercises
+                ? 'Hide exercises'
+                : 'Show exercises (${items.length})'),
+          ),
+          const SizedBox(height: 10),
+          if (_showExercises)
+            for (final p in items) ...[
+              _PlannedCard(day: _day, planned: p),
+              const SizedBox(height: 10),
+            ],
+        ],
       ],
     );
   }
@@ -682,26 +702,38 @@ class _DayHeader extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text('Type of session',
-              style: text.bodySmall?.copyWith(color: AppColors.gray400)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilterChipButton(
-                label: 'Auto',
-                selected: day.type == null,
-                onTap: () => state.setDayType(dayIndex, null),
+          const SizedBox(height: 2),
+          PopupMenuButton<WorkoutType?>(
+            tooltip: 'Change type of session',
+            onSelected: (t) => state.setDayType(dayIndex, t),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem<WorkoutType?>(
+                value: null,
+                checked: day.type == null,
+                child: const Text('Auto'),
               ),
               for (final t in WorkoutType.values)
-                FilterChipButton(
-                  label: t.label,
-                  selected: day.type == t,
-                  onTap: () => state.setDayType(dayIndex, t),
+                CheckedPopupMenuItem<WorkoutType?>(
+                  value: t,
+                  checked: day.type == t,
+                  child: Text(t.label),
                 ),
             ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${day.effectiveType.label}${day.type == null ? ' (auto)' : ''}',
+                    style: text.bodyMedium?.copyWith(
+                        color: typeColor(context, day.effectiveType)),
+                  ),
+                  const Icon(Icons.arrow_drop_down,
+                      size: 20, color: AppColors.gray400),
+                ],
+              ),
+            ),
           ),
         ],
       ),

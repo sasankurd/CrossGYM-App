@@ -1063,13 +1063,16 @@ class AppState extends ChangeNotifier {
 
   /// Logs one session for a plan day and moves "next day" forward.
   /// Returns the type logged, or null when the day is empty.
-  WorkoutType? completeDay(int day, {int? durationSec}) {
+  WorkoutType? completeDay(int day,
+      {int? durationSec, List<LoggedExercise> exercises = const []}) {
     final d = _dayAt(day);
     if (d == null || d.items.isEmpty) return null;
     final type = d.effectiveType;
     final p = activeProgram;
     final logId = logWorkout(type,
-        title: '${p.name} - ${d.name}', durationSec: durationSec);
+        title: '${p.name} - ${d.name}',
+        durationSec: durationSec,
+        exercises: exercises);
     _lastComplete = (logId: logId, programId: p.id, previousNext: p.nextDay);
     if (session?.dayId == d.id) {
       session = null;
@@ -1238,11 +1241,17 @@ class AppState extends ChangeNotifier {
   // ---- actions -------------------------------------------------------------
 
   /// Logs a session and returns its id.
-  String logWorkout(WorkoutType type, {String? title, int? durationSec}) {
+  String logWorkout(WorkoutType type,
+      {String? title,
+      int? durationSec,
+      List<LoggedExercise> exercises = const []}) {
     final now = DateTime.now();
     final logId = 'w${now.microsecondsSinceEpoch}';
     _logs.add(WorkoutLog(type, now,
-        id: logId, title: title, durationSec: durationSec));
+        id: logId,
+        title: title,
+        durationSec: durationSec,
+        exercises: exercises));
     me.workouts = totalWorkouts;
     _saveLogs();
     notifyListeners();

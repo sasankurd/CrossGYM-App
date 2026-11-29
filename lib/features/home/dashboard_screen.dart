@@ -8,6 +8,7 @@ import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../nutrition/calorie_summary.dart';
 import '../watch/heart_widgets.dart';
+import '../analysis/analysis_screen.dart';
 import '../records/records_section.dart';
 import '../rank/rank_widgets.dart';
 import 'recovery_map.dart';
@@ -257,6 +258,8 @@ class DashboardScreen extends StatelessWidget {
         const SectionLabel('Recovery map'),
         const SizedBox(height: 10),
         const RecoveryMap(),
+        const SizedBox(height: 20),
+        const ProgressAnalysisCard(),
         const SizedBox(height: 20),
         const RecordsSection(),
         const SizedBox(height: 20),

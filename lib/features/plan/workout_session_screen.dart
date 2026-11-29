@@ -162,17 +162,25 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final seconds = _session.elapsed;
     var sets = 0;
     var volume = 0.0;
+    final logged = <LoggedExercise>[];
     for (final p in items) {
       if (p.isWod) continue;
+      final done = <(int, double)>[];
       for (var i = 0; i < p.sets.length; i++) {
         if (_session.doneSets.contains('${p.id}:$i')) {
           sets++;
           volume += p.sets[i].reps * p.sets[i].kg;
+          done.add((p.sets[i].reps, p.sets[i].kg));
         }
+      }
+      if (done.isNotEmpty) {
+        logged.add(
+            LoggedExercise(p.exercise.slug, p.title ?? p.exercise.name, done));
       }
     }
     _ticker?.cancel();
-    final type = state.completeDay(widget.dayIndex, durationSec: seconds);
+    final type = state.completeDay(widget.dayIndex,
+        durationSec: seconds, exercises: logged);
     state.endSession();
     Navigator.of(context).pop();
     if (type == null) return;

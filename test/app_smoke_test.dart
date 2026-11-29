@@ -1,5 +1,6 @@
 import 'package:crossgym/data/food_photos.dart';
 import 'package:crossgym/data/exercise_catalog.dart';
+import 'package:crossgym/features/analysis/analysis_screen.dart';
 import 'package:crossgym/features/plan/wod_screen.dart';
 import 'package:crossgym/features/plan/workout_session_screen.dart';
 import 'package:crossgym/features/social/social_screen.dart';
@@ -149,6 +150,23 @@ void main() {
       () => const Scaffold(body: SingleChildScrollView(child: LeaderboardView())),
       expectText: 'RANKING', setup: sample);
   screenTest('Train', () => const PlanScreen(), expectText: 'Training studio');
+  screenTest('Train hides exercises until asked', () => const PlanScreen(),
+      expectText: 'Show exercises (1)',
+      setup: (s) => s.addToPlan(0, kExercises.first),
+      interact: (tester) async {
+    expect(find.text(kExercises.first.name), findsNothing);
+    await tester.tap(find.text('Show exercises (1)'));
+    await tester.pump();
+    expect(find.text('Hide exercises'), findsOneWidget);
+  });
+  screenTest('Progress analysis', () => const AnalysisScreen(),
+      expectText: 'Progress analysis', interact: (tester) async {
+    await tester.scrollUntilVisible(find.text('Preview with sample data'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Preview with sample data'));
+    await tester.pump();
+    expect(find.textContaining('Sample data'), findsOneWidget);
+  });
   screenTest('Workout session', () => const WorkoutSessionScreen(dayIndex: 0),
       expectText: 'Rest between sets',
       setup: (s) => s.addToPlan(0, kExercises.first),

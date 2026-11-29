@@ -123,6 +123,40 @@ class GeoPoint {
 
 /// One logged workout. Only [type] and [at] are always known; runs recorded
 /// with GPS or imported from a watch also carry distance, time and a route.
+/// The sets done for one exercise in a finished workout (for analysis).
+class LoggedExercise {
+  const LoggedExercise(this.slug, this.name, this.sets);
+
+  final String slug;
+  final String name;
+
+  /// (reps, kg) per completed set.
+  final List<(int, double)> sets;
+
+  double get volume => sets.fold(0.0, (a, s) => a + s.$1 * s.$2);
+  double get topKg => sets.fold(0.0, (a, s) => s.$2 > a ? s.$2 : a);
+
+  Map<String, dynamic> toJson() => {
+        's': slug,
+        'n': name,
+        'sets': [
+          for (final s in sets) [s.$1, s.$2]
+        ],
+      };
+
+  factory LoggedExercise.fromJson(Map<String, dynamic> j) => LoggedExercise(
+        j['s'] as String,
+        j['n'] as String,
+        [
+          for (final row in (j['sets'] as List<dynamic>))
+            (
+              ((row as List<dynamic>)[0] as num).toInt(),
+              (row[1] as num).toDouble(),
+            ),
+        ],
+      );
+}
+
 class WorkoutLog {
   const WorkoutLog(
     this.type,
@@ -134,6 +168,7 @@ class WorkoutLog {
     this.avgHr,
     this.route = const <GeoPoint>[],
     this.source = 'logged',
+    this.exercises = const <LoggedExercise>[],
   });
 
   final WorkoutType type;
@@ -149,6 +184,9 @@ class WorkoutLog {
   /// in the app) or watch (imported from a watch file).
   final String source;
 
+  /// Sets actually done, when the workout was run with Start workout.
+  final List<LoggedExercise> exercises;
+
   String get displayTitle => title ?? '${type.label} workout';
   bool get hasRoute => route.length >= 2;
 
@@ -162,6 +200,7 @@ class WorkoutLog {
         if (avgHr != null) 'hr': avgHr,
         if (route.isNotEmpty) 'route': [for (final p in route) p.toJson()],
         'src': source,
+        if (exercises.isNotEmpty) 'ex': [for (final e in exercises) e.toJson()],
       };
 
   factory WorkoutLog.fromJson(Map<String, dynamic> j) => WorkoutLog(
@@ -177,6 +216,10 @@ class WorkoutLog {
             GeoPoint.fromJson(p as List<dynamic>),
         ],
         source: (j['src'] as String?) ?? 'logged',
+        exercises: [
+          for (final e in (j['ex'] as List<dynamic>? ?? const []))
+            LoggedExercise.fromJson(e as Map<String, dynamic>),
+        ],
       );
 }
 
