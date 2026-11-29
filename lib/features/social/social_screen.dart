@@ -271,7 +271,8 @@ class MyProfileCard extends StatelessWidget {
                             weight: FontWeight.w500,
                             color: AppColors.gray400)),
                     const SizedBox(height: 6),
-                    Row(
+                    Wrap(
+                      spacing: 20,
                       children: [
                         _Count(
                           label: 'Followers',
@@ -279,7 +280,6 @@ class MyProfileCard extends StatelessWidget {
                           onTap: () =>
                               _showPeople(context, 'Followers', followers),
                         ),
-                        const SizedBox(width: 20),
                         _Count(
                           label: 'Following',
                           value: following.length,
