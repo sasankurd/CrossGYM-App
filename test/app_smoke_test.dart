@@ -26,7 +26,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// Draws one screen at phone size and fails on any framework error.
 /// Google Fonts cannot download in the test sandbox, so those are ignored.
 void screenTest(String name, Widget Function() build,
-    {String? expectText, bool signedIn = true, void Function(AppState)? setup}) {
+    {String? expectText,
+    bool signedIn = true,
+    void Function(AppState)? setup,
+    Future<void> Function(WidgetTester)? interact}) {
   testWidgets(name, (tester) async {
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
@@ -80,6 +83,7 @@ void screenTest(String name, Widget Function() build,
     if (expectText != null) {
       expect(find.text(expectText), findsOneWidget, reason: 'title text');
     }
+    if (interact != null) await interact(tester);
     // ignore: avoid_print
     for (final e in errors) {
       // ignore: avoid_print
@@ -144,6 +148,13 @@ void main() {
   screenTest('Fuel', () => const NutritionScreen(embedded: true),
       expectText: 'Precision fuel');
   screenTest('Market', () => const StoreScreen(), expectText: 'Plan market');
+  screenTest('Market view modes', () => const StoreScreen(),
+      expectText: 'Plan market', interact: (tester) async {
+    for (final label in ['List view', 'Grid view', 'Cards view']) {
+      await tester.tap(find.byTooltip(label));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  });
   screenTest('Community', () => const CommunityTab(),
       expectText: 'Followers');
   screenTest('Messages', () => const MessagesScreen(),
