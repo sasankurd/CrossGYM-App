@@ -5,6 +5,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
 import '../../data/export/plan_pdf.dart';
+import '../../data/export/route_video.dart' show ShareOutcome;
 import '../../data/export/route_video_factory.dart';
 import '../../data/models.dart';
 import '../../data/plan_share.dart';
