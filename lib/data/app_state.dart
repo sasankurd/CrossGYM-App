@@ -39,6 +39,9 @@ class AppState extends ChangeNotifier {
   final Map<String, AppUser> _users = {};
   final List<Plan> _plans = [];
   final Set<String> _following = {};
+
+  /// Demo followers: in this prototype other accounts are simulated.
+  final Set<String> _myFollowers = {};
   final Set<String> _purchasedPlanIds = {};
   final Map<String, List<ChatMessage>> _chats = {};
   final List<WorkoutLog> _logs = [];
@@ -53,6 +56,7 @@ class AppState extends ChangeNotifier {
   int _nextPlanNumber = 100;
   int _nextPostNumber = 100;
   int _nextPlannedId = 1;
+  int _nextDayNumber = 2;
   int _nextProgramNumber = 2;
 
   // ---- accounts (demo: stored in this browser only) -------------------------
@@ -151,6 +155,8 @@ class AppState extends ChangeNotifier {
   /// Loads this account's photo, posts, comments and seen medals.
   void _loadSocial(String id) {
     me.photo = null;
+    final savedBio = _prefs?.getString('bio:$id');
+    if (savedBio != null && savedBio.trim().isNotEmpty) me.bio = savedBio;
     _posts.removeWhere((p) => p.authorId == meId);
     for (final list in _comments.values) {
       list.removeWhere((c) => c.authorId == meId);
@@ -308,7 +314,9 @@ class AppState extends ChangeNotifier {
     _programs.clear();
     _activeProgramId = '';
     _nextPlannedId = 1;
+    _nextDayNumber = 2;
     _nextProgramNumber = 2;
+    _myFollowers.clear();
     _seed();
   }
 
@@ -403,6 +411,23 @@ class AppState extends ChangeNotifier {
   List<Plan> get purchasedPlans => _plans
       .where((p) => _purchasedPlanIds.contains(p.id))
       .toList(growable: false);
+
+  List<AppUser> get followingUsers => [
+        for (final id in _following)
+          if (_users[id] != null) _users[id]!,
+      ];
+  List<AppUser> get followerUsers => [
+        for (final id in _myFollowers)
+          if (_users[id] != null) _users[id]!,
+      ];
+
+  void setMyBio(String bio) {
+    final trimmed = bio.trim();
+    me.bio = trimmed.isEmpty ? 'Add a bio' : trimmed;
+    final id = _account?.id;
+    if (id != null) _prefs?.setString('bio:$id', trimmed);
+    notifyListeners();
+  }
 
   bool isFollowing(String userId) => _following.contains(userId);
   int get followingCount => _following.length;
@@ -765,14 +790,21 @@ class AppState extends ChangeNotifier {
       name: name ?? t.name,
       description: t.description,
     );
-    t.days.forEach((day, slugs) {
-      for (final slug in slugs) {
+    p.days.clear();
+    for (final key in (t.days.keys.toList()..sort())) {
+      final day = PlanDay(
+          id: '${p.id}-d${_nextDayNumber++}',
+          name: 'Day ${p.days.length + 1}',
+          type: t.type);
+      for (final slug in t.days[key]!) {
         final e = exerciseBySlug(slug);
         if (e != null) {
-          p.days[day]!.add(PlannedExercise(id: _nextPlannedId++, exercise: e));
+          day.items.add(PlannedExercise(id: _nextPlannedId++, exercise: e));
         }
       }
-    });
+      p.days.add(day);
+    }
+    if (p.days.isEmpty) p.days.add(PlanDay(id: '${p.id}-d1', name: 'Day 1'));
     _programs.add(p);
     _activeProgramId = p.id;
     notifyListeners();
@@ -782,19 +814,68 @@ class AppState extends ChangeNotifier {
   void addProgramFromPlan(Plan plan) =>
       addProgramFromTemplate(templateForType(plan.type), name: plan.title);
 
-  List<PlannedExercise> planFor(int day) =>
-      List.unmodifiable(activeProgram.days[day] ?? const <PlannedExercise>[]);
+  List<PlannedExercise> planFor(int day) {
+    final days = activeProgram.days;
+    return day >= 0 && day < days.length
+        ? List.unmodifiable(days[day].items)
+        : const <PlannedExercise>[];
+  }
+
+  PlanDay? _dayAt(int day) {
+    final days = activeProgram.days;
+    return day >= 0 && day < days.length ? days[day] : null;
+  }
+
+  /// Adds a day to the active program and returns its index.
+  int addDay() {
+    final p = activeProgram;
+    p.days.add(PlanDay(id: '${p.id}-d${_nextDayNumber++}', name: 'Day ${p.days.length + 1}'));
+    notifyListeners();
+    return p.days.length - 1;
+  }
+
+  void renameDay(int day, String name) {
+    final d = _dayAt(day);
+    final trimmed = name.trim();
+    if (d == null || trimmed.isEmpty) return;
+    d.name = trimmed;
+    notifyListeners();
+  }
+
+  void setDayType(int day, WorkoutType? type) {
+    final d = _dayAt(day);
+    if (d == null) return;
+    d.type = type;
+    notifyListeners();
+  }
+
+  /// Removes a day. A program always keeps at least one day.
+  void removeDay(int day) {
+    final p = activeProgram;
+    if (p.days.length <= 1 || _dayAt(day) == null) return;
+    p.days.removeAt(day);
+    if (p.nextDay >= p.days.length) p.nextDay = 0;
+    notifyListeners();
+  }
+
+  /// Makes [day] the one to do next (what quick launch opens).
+  void setNextDay(int day) {
+    if (_dayAt(day) == null) return;
+    activeProgram.nextDay = day;
+    notifyListeners();
+  }
 
   void addToPlan(int day, Exercise e) {
-    activeProgram.days[day]!
-        .add(PlannedExercise(id: _nextPlannedId++, exercise: e));
+    _dayAt(day)?.items.add(PlannedExercise(id: _nextPlannedId++, exercise: e));
     notifyListeners();
   }
 
   /// Adds a generated workout to a day of the active program.
   void addWodToPlan(int day, Wod wod) {
+    final d = _dayAt(day);
+    if (d == null) return;
     final withArt = wod.items.map((i) => i.move.slug).whereType<String>();
-    activeProgram.days[day]!.add(PlannedExercise(
+    d.items.add(PlannedExercise(
       id: _nextPlannedId++,
       exercise: Exercise(
           withArt.isEmpty ? 'burpee' : withArt.first, WorkoutType.crossfit, 'WOD'),
@@ -805,7 +886,7 @@ class AppState extends ChangeNotifier {
   }
 
   void removeFromPlan(int day, PlannedExercise p) {
-    activeProgram.days[day]!.removeWhere((x) => x.id == p.id);
+    _dayAt(day)?.items.removeWhere((x) => x.id == p.id);
     notifyListeners();
   }
 
@@ -836,28 +917,38 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Logs one session for the most common type in that day's plan.
-  /// Returns that type, or null when the day is empty.
+  /// Logs one session for a plan day and moves "next day" forward.
+  /// Returns the type logged, or null when the day is empty.
   WorkoutType? completeDay(int day) {
-    final items = activeProgram.days[day] ?? const <PlannedExercise>[];
-    if (items.isEmpty) return null;
-    final counts = <WorkoutType, int>{};
-    for (final p in items) {
-      counts[p.exercise.type] = (counts[p.exercise.type] ?? 0) + 1;
-    }
-    var best = items.first.exercise.type;
-    counts.forEach((t, c) {
-      if (c > counts[best]!) best = t;
-    });
-    logWorkout(best);
-    return best;
+    final d = _dayAt(day);
+    if (d == null || d.items.isEmpty) return null;
+    final type = d.effectiveType;
+    final p = activeProgram;
+    logWorkout(type, title: '${p.name} - ${d.name}');
+    p.nextDay = (day + 1) % p.days.length;
+    notifyListeners();
+    return type;
+  }
+
+  /// Sessions logged in the previous calendar week (Monday to Sunday),
+  /// newest first.
+  List<WorkoutLog> get lastWeekLogs {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final thisMonday = today.subtract(Duration(days: today.weekday - 1));
+    final lastMonday = thisMonday.subtract(const Duration(days: 7));
+    return [
+      for (final l in _logs.reversed)
+        if (!l.at.isBefore(lastMonday) && l.at.isBefore(thisMonday)) l,
+    ];
   }
 
   // ---- actions -------------------------------------------------------------
 
-  void logWorkout(WorkoutType type) {
+  void logWorkout(WorkoutType type, {String? title}) {
     final now = DateTime.now();
-    _logs.add(WorkoutLog(type, now, id: 'w${now.microsecondsSinceEpoch}'));
+    _logs.add(WorkoutLog(type, now,
+        id: 'w${now.microsecondsSinceEpoch}', title: title));
     me.workouts = totalWorkouts;
     _saveLogs();
     notifyListeners();
@@ -920,6 +1011,7 @@ class AppState extends ChangeNotifier {
     required WorkoutType type,
     required int weeks,
     required double priceUsd,
+    Uint8List? image,
   }) {
     _plans.insert(
       0,
@@ -931,6 +1023,7 @@ class AppState extends ChangeNotifier {
         weeks: weeks,
         priceUsd: priceUsd,
         sellerId: meId,
+        image: image,
       ),
     );
     notifyListeners();
@@ -958,6 +1051,8 @@ class AppState extends ChangeNotifier {
     final starter = Program(id: 'prog1', name: 'My Program');
     _programs.add(starter);
     _activeProgramId = starter.id;
+    _myFollowers.addAll(const ['u1', 'u3']);
+    me.followers = _myFollowers.length;
 
     void addUser(AppUser u) => _users[u.id] = u;
     addUser(AppUser(

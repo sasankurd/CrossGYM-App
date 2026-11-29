@@ -103,6 +103,7 @@ class _PlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _PlanCover(plan: plan, color: color),
           Row(
             children: [
               Container(
@@ -176,6 +177,44 @@ class _PlanCard extends StatelessWidget {
                       ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The plan's cover picture, or a colored banner when the seller added none.
+class _PlanCover extends StatelessWidget {
+  const _PlanCover({required this.plan, required this.color});
+
+  final Plan plan;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = plan.image;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: image != null
+              ? Image.memory(image, fit: BoxFit.cover, gaplessPlayback: true)
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        color.withValues(alpha: 0.35),
+                        AppColors.container,
+                      ],
+                    ),
+                  ),
+                  child: Center(
+                    child: Icon(plan.type.icon,
+                        size: 44, color: color.withValues(alpha: 0.8)),
+                  ),
+                ),
+        ),
       ),
     );
   }

@@ -45,13 +45,15 @@ class ExerciseDetailScreen extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () {
-              state.addToPlan(DateTime.now().weekday - 1, exercise);
+              state.addToPlan(state.activeProgram.nextDay, exercise);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Added to today's plan")),
+                SnackBar(
+                    content: Text(
+                        'Added to ${state.activeProgram.upNext.name}')),
               );
             },
             icon: const Icon(Icons.add),
-            label: const Text("Add to today's plan"),
+            label: const Text('Add to your next workout'),
           ),
           const SizedBox(height: 24),
           Text(

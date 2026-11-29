@@ -7,6 +7,7 @@ import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../watch/heart_widgets.dart';
 import 'exercise_picker.dart';
+import '../records/records_widgets.dart';
 import 'program_picker.dart';
 import 'wod_screen.dart';
 
@@ -18,21 +19,30 @@ class PlanScreen extends StatefulWidget {
 }
 
 class _PlanScreenState extends State<PlanScreen> {
-  static const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-
-  int _day = DateTime.now().weekday - 1;
+  int _day = 0;
+  String _programId = '';
+  int _lastNext = -1;
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final text = Theme.of(context).textTheme;
+    final program = state.activeProgram;
+    // Follow "up next" when it changes (after Complete, or from quick launch).
+    if (program.id != _programId || program.nextDay != _lastNext) {
+      _programId = program.id;
+      _lastNext = program.nextDay;
+      _day = program.nextDay;
+    }
+    if (_day >= program.days.length) _day = program.days.length - 1;
+    final day = program.days[_day];
     final items = state.planFor(_day);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(16, contentTop(context), 16, 24),
       children: [
         const TabHeader(
-          kicker: 'PROGRAMS AND WEEKLY PLAN',
+          kicker: 'PROGRAMS AND TRAINING DAYS',
           title: 'Training studio',
           trailing: [HeartRatePill()],
         ),
@@ -107,22 +117,41 @@ class _PlanScreenState extends State<PlanScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i < 6 ? 6 : 0),
-                  child: _DayChip(
-                    label: _days[i],
-                    count: state.planFor(i).length,
-                    selected: i == _day,
-                    onTap: () => setState(() => _day = i),
+        _LastWeekCard(logs: state.lastWeekLogs),
+        const SizedBox(height: 16),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < program.days.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: SizedBox(
+                    width: 92,
+                    child: _DayChip(
+                      label: program.days[i].name,
+                      count: program.days[i].items.length,
+                      selected: i == _day,
+                      upNext: i == program.nextDay,
+                      onTap: () => setState(() => _day = i),
+                    ),
                   ),
                 ),
+              SizedBox(
+                width: 56,
+                child: _DayChip(
+                  label: 'ADD',
+                  count: -1,
+                  selected: false,
+                  upNext: false,
+                  onTap: () => setState(() => _day = state.addDay()),
+                ),
               ),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(height: 12),
+        _DayHeader(dayIndex: _day, day: day, isNext: _day == program.nextDay),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -175,7 +204,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 const Icon(Icons.event_available, color: AppColors.gray400),
                 const SizedBox(height: 8),
                 Text(
-                  'Nothing planned for ${_days[_day]}',
+                  'Nothing planned for ${day.name}',
                   style: text.titleMedium,
                 ),
                 const SizedBox(height: 4),
@@ -201,12 +230,16 @@ class _DayChip extends StatelessWidget {
     required this.label,
     required this.count,
     required this.selected,
+    required this.upNext,
     required this.onTap,
   });
 
   final String label;
+
+  /// Number of exercises, or -1 to show a plus sign.
   final int count;
   final bool selected;
+  final bool upNext;
   final VoidCallback onTap;
 
   @override
@@ -229,6 +262,8 @@ class _DayChip extends StatelessWidget {
           children: [
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: mono(
                 size: 10,
                 color: selected ? primary : AppColors.gray300,
@@ -236,7 +271,7 @@ class _DayChip extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '$count',
+              count < 0 ? '+' : upNext ? '$count - NEXT' : '$count',
               style: mono(
                 size: 14,
                 weight: FontWeight.w700,
@@ -440,6 +475,167 @@ class _Stepper extends StatelessWidget {
         ),
         button(Icons.add, onPlus),
       ],
+    );
+  }
+}
+
+/// Name, type and "up next" controls for the selected day.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({
+    required this.dayIndex,
+    required this.day,
+    required this.isNext,
+  });
+
+  final int dayIndex;
+  final PlanDay day;
+  final bool isNext;
+
+  Future<void> _rename(BuildContext context) async {
+    final state = AppScope.of(context);
+    final controller = TextEditingController(text: day.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Rename day'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Day name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name != null) state.renameDay(dayIndex, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final text = Theme.of(context).textTheme;
+    final canDelete = state.activeProgram.days.length > 1;
+    return NeoCard(
+      radius: 20,
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(day.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleLarge),
+              ),
+              if (isNext)
+                const Pill('UP NEXT', color: AppColors.emerald)
+              else
+                TextButton(
+                  onPressed: () => state.setNextDay(dayIndex),
+                  child: const Text('Do this next'),
+                ),
+              IconButton(
+                tooltip: 'Rename day',
+                onPressed: () => _rename(context),
+                icon: const Icon(Icons.edit_outlined, color: AppColors.gray300),
+              ),
+              if (canDelete)
+                IconButton(
+                  tooltip: 'Delete day',
+                  onPressed: () => state.removeDay(dayIndex),
+                  icon: const Icon(Icons.delete_outline, color: AppColors.rose),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('Type of session',
+              style: text.bodySmall?.copyWith(color: AppColors.gray400)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilterChipButton(
+                label: 'Auto',
+                selected: day.type == null,
+                onTap: () => state.setDayType(dayIndex, null),
+              ),
+              for (final t in WorkoutType.values)
+                FilterChipButton(
+                  label: t.label,
+                  selected: day.type == t,
+                  onTap: () => state.setDayType(dayIndex, t),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What you did in the previous calendar week.
+class _LastWeekCard extends StatelessWidget {
+  const _LastWeekCard({required this.logs});
+
+  final List<WorkoutLog> logs;
+
+  static const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final counts = <WorkoutType, int>{};
+    for (final l in logs) {
+      counts[l.type] = (counts[l.type] ?? 0) + 1;
+    }
+    return NeoCard(
+      radius: 20,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionLabel('Last week'),
+          const SizedBox(height: 6),
+          if (logs.isEmpty)
+            Text('No sessions logged last week.',
+                style: text.bodyMedium?.copyWith(color: AppColors.gray300))
+          else ...[
+            Text(
+              '${logs.length} session${logs.length == 1 ? '' : 's'}',
+              style: text.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final e in counts.entries)
+                Pill('${e.key.label} ${e.value}',
+                    color: typeColor(context, e.key)),
+            ]),
+            const SizedBox(height: 8),
+            for (final l in logs.take(4))
+              Text(
+                '${_wd[l.at.weekday - 1]}: ${l.title ?? l.type.label}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(color: AppColors.gray300),
+              ),
+            if (logs.length > 4)
+              Text('and ${logs.length - 4} more',
+                  style: text.bodySmall?.copyWith(color: AppColors.gray400)),
+          ],
+        ],
+      ),
     );
   }
 }

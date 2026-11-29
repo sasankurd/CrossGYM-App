@@ -1,4 +1,5 @@
 import 'package:crossgym/features/plan/wod_screen.dart';
+import 'package:crossgym/features/social/social_screen.dart';
 import 'package:crossgym/core/theme.dart';
 import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/nutrition.dart';
@@ -144,7 +145,9 @@ void main() {
       expectText: 'Precision fuel');
   screenTest('Market', () => const StoreScreen(), expectText: 'Plan market');
   screenTest('Community', () => const CommunityTab(),
-      expectText: 'Community');
+      expectText: 'Followers');
+  screenTest('Messages', () => const MessagesScreen(),
+      expectText: 'Messages');
   screenTest('Profile', () => const ProfileScreen());
   screenTest('Settings', () => const SettingsScreen(), expectText: 'Settings');
   screenTest('Connections', () => const ConnectionsScreen(),

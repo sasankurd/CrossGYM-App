@@ -19,7 +19,6 @@ class WodGeneratorScreen extends StatefulWidget {
 }
 
 class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
-  static const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   static const _durations = [8, 10, 12, 15, 20, 30];
 
   WodType _type = WodType.amrap;
@@ -40,6 +39,8 @@ class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final wod = _wod;
+    final days = AppScope.of(context).activeProgram.days;
+    if (_day >= days.length) _day = 0;
     return Scaffold(
       appBar: AppBar(title: const Text('WOD generator')),
       body: Center(
@@ -109,12 +110,12 @@ class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
                 const SizedBox(height: 20),
                 _WodCard(wod: wod),
                 const SizedBox(height: 16),
-                const SectionLabel('Add to plan day'),
+                const SectionLabel('Add to day'),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (var i = 0; i < 7; i++)
+                  for (var i = 0; i < days.length; i++)
                     FilterChipButton(
-                      label: _days[i],
+                      label: days[i].name,
                       selected: _day == i,
                       onTap: () => setState(() => _day = i),
                     ),
@@ -126,9 +127,9 @@ class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
                       onPressed: () {
                         AppScope.of(context).addWodToPlan(_day, wod);
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Added to ${_days[_day]}')));
+                            content: Text('Added to ${days[_day].name}')));
                       },
-                      child: Text('Add to ${_days[_day]}'),
+                      child: Text('Add to ${days[_day].name}'),
                     ),
                   ),
                   const SizedBox(width: 12),

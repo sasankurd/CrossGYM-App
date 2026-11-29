@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import '../../core/tokens.dart';
 import '../../data/app_state.dart';
 import '../../data/models.dart';
+import '../profile/photo_picker.dart';
 
 class SellPlanScreen extends StatefulWidget {
   const SellPlanScreen({super.key});
@@ -17,6 +21,7 @@ class _SellPlanScreenState extends State<SellPlanScreen> {
   final _weeks = TextEditingController(text: '4');
   final _price = TextEditingController(text: '0');
   WorkoutType _type = WorkoutType.gym;
+  Uint8List? _image;
 
   @override
   void dispose() {
@@ -35,6 +40,7 @@ class _SellPlanScreenState extends State<SellPlanScreen> {
       type: _type,
       weeks: int.parse(_weeks.text.trim()),
       priceUsd: double.parse(_price.text.trim()),
+      image: _image,
     );
     Navigator.of(context).pop();
   }
@@ -51,6 +57,42 @@ class _SellPlanScreenState extends State<SellPlanScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: _image == null
+                    ? const ColoredBox(
+                        color: AppColors.container,
+                        child: Center(
+                          child: Icon(Icons.image_outlined,
+                              size: 40, color: AppColors.gray400),
+                        ),
+                      )
+                    : Image.memory(_image!, fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final png = await pickPhoto(context, square: false);
+                    if (png != null && mounted) setState(() => _image = png);
+                  },
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(_image == null ? 'Add photo' : 'Change photo'),
+                ),
+                if (_image != null) ...[
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () => setState(() => _image = null),
+                    child: const Text('Remove'),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _title,
               decoration: const InputDecoration(labelText: 'Title'),

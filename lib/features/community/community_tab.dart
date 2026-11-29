@@ -1,18 +1,31 @@
 import 'package:flutter/material.dart';
 
 import '../../core/tokens.dart';
-import '../../core/widgets.dart';
-import '../../data/app_state.dart';
 import '../profile/connections_screen.dart';
 import '../profile/photo_picker.dart';
 import '../profile/profile_screen.dart';
 import '../profile/settings_screen.dart';
+import '../rank/rank_widgets.dart';
 import '../social/social_screen.dart';
 
-/// The Community tab: feed, discover and messages. The three-dot menu holds
-/// Profile, Settings and Connections.
-class CommunityTab extends StatelessWidget {
+/// The Community tab. A search bar and the messages button sit on top. The
+/// three-dot menu holds Profile photo, Profile, Ranking, Settings and
+/// Connections.
+class CommunityTab extends StatefulWidget {
   const CommunityTab({super.key});
+
+  @override
+  State<CommunityTab> createState() => _CommunityTabState();
+}
+
+class _CommunityTabState extends State<CommunityTab> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   void _open(BuildContext context, String item) {
     if (item == 'photo') {
@@ -29,8 +42,14 @@ class CommunityTab extends StatelessWidget {
             ),
           ),
         ),
+      'ranking' => Scaffold(
+          appBar: AppBar(title: const Text('Ranking')),
+          body: const SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: LeaderboardView(),
+          ),
+        ),
       'settings' => const SettingsScreen(),
-      'photo' => const SizedBox.shrink(),
       _ => const ConnectionsScreen(),
     };
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -41,19 +60,36 @@ class CommunityTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: TabHeader(
-            kicker: 'FEED, PEOPLE AND MESSAGES',
-            title: 'Community',
-            trailing: [
-              Builder(builder: (context) {
-                final me = AppScope.of(context).me;
-                return IconButton(
-                  tooltip: 'Profile photo',
-                  onPressed: () => editProfilePhoto(context),
-                  icon: UserAvatar(name: me.name, photo: me.photo, size: 32),
-                );
-              }),
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Search people and posts',
+                    prefixIcon: const Icon(Icons.search),
+                    isDense: true,
+                    suffixIcon: _search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(_search.clear),
+                          ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Messages',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const MessagesScreen()),
+                ),
+                icon: const Icon(Icons.mail_outline, color: AppColors.text),
+              ),
               PopupMenuButton<String>(
                 tooltip: 'More',
                 icon: const Icon(Icons.more_vert, color: AppColors.text),
@@ -61,11 +97,16 @@ class CommunityTab extends StatelessWidget {
                 itemBuilder: (context) => const [
                   PopupMenuItem(
                     value: 'photo',
-                    child: _MenuRow(Icons.photo_camera_outlined, 'Profile photo'),
+                    child: _MenuRow(
+                        Icons.photo_camera_outlined, 'Profile photo'),
                   ),
                   PopupMenuItem(
                     value: 'profile',
                     child: _MenuRow(Icons.person_outline, 'Profile'),
+                  ),
+                  PopupMenuItem(
+                    value: 'ranking',
+                    child: _MenuRow(Icons.emoji_events_outlined, 'Ranking'),
                   ),
                   PopupMenuItem(
                     value: 'settings',
@@ -80,7 +121,7 @@ class CommunityTab extends StatelessWidget {
             ],
           ),
         ),
-        const Expanded(child: SocialScreen()),
+        Expanded(child: SocialScreen(query: _search.text)),
       ],
     );
   }

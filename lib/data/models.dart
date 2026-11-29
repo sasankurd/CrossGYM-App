@@ -46,7 +46,7 @@ class AppUser {
   final String id;
   String name;
   String handle;
-  final String bio;
+  String bio;
   final String city;
 
   /// Followers shown on the profile (seed value for other users).
@@ -69,6 +69,7 @@ class Plan {
     required this.weeks,
     required this.priceUsd,
     required this.sellerId,
+    this.image,
   });
 
   final String id;
@@ -80,6 +81,9 @@ class Plan {
   /// 0 means free.
   final double priceUsd;
   final String sellerId;
+
+  /// Cover picture chosen by the seller, or null.
+  final Uint8List? image;
 
   String get priceLabel =>
       priceUsd == 0 ? 'Free' : '\$${priceUsd.toStringAsFixed(2)}';
@@ -238,18 +242,56 @@ class PlannedExercise {
   bool open = false;
 }
 
-/// A named weekly training program: exercises for each day (0 = Monday).
+/// One training day of a program. Days are not tied to weekdays: you make
+/// as many as you like, name them and pick what kind of session each is.
+class PlanDay {
+  PlanDay({required this.id, required this.name, this.type});
+
+  final String id;
+  String name;
+
+  /// What this day is (Gym, Running...). When null it follows the exercises.
+  WorkoutType? type;
+  final List<PlannedExercise> items = [];
+
+  /// The type chosen for the day, or the most common one among its exercises.
+  WorkoutType get effectiveType {
+    final chosen = type;
+    if (chosen != null) return chosen;
+    if (items.isEmpty) return WorkoutType.gym;
+    final counts = <WorkoutType, int>{};
+    for (final p in items) {
+      counts[p.exercise.type] = (counts[p.exercise.type] ?? 0) + 1;
+    }
+    var best = items.first.exercise.type;
+    counts.forEach((t, c) {
+      if (c > counts[best]!) best = t;
+    });
+    return best;
+  }
+}
+
+/// A named training program: an ordered list of days you work through.
 class Program {
-  Program({required this.id, required this.name, this.description = ''})
-      : days = {for (var i = 0; i < 7; i++) i: <PlannedExercise>[]};
+  Program({
+    required this.id,
+    required this.name,
+    this.description = '',
+    List<PlanDay>? days,
+  }) : days = days ?? [PlanDay(id: '$id-d1', name: 'Day 1')];
 
   final String id;
   String name;
   String description;
-  final Map<int, List<PlannedExercise>> days;
+  final List<PlanDay> days;
 
-  int get exerciseCount => days.values.fold(0, (sum, l) => sum + l.length);
-  int get trainingDays => days.values.where((l) => l.isNotEmpty).length;
+  /// Index of the day to do next. Completing a day moves it forward.
+  int nextDay = 0;
+
+  PlanDay get upNext => days[nextDay.clamp(0, days.length - 1)];
+
+  int get exerciseCount => days.fold(0, (sum, d) => sum + d.items.length);
+  int get trainingDays => days.where((d) => d.items.isNotEmpty).length;
 }
 
 enum AttachmentKind { plan, pr }

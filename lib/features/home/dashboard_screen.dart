@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/shell_nav.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
@@ -86,15 +87,10 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: _LaunchTile(
-                type: WorkoutType.gym,
-                title: 'Gym strength',
-                done: state.workoutsOf(WorkoutType.gym),
-              ),
-            ),
+            const Expanded(flex: 3, child: _NextWorkoutTile()),
             const SizedBox(width: 10),
             Expanded(
+              flex: 2,
               child: _LaunchTile(
                 type: WorkoutType.running,
                 title: 'Run',
@@ -411,6 +407,69 @@ class _LaunchTile extends StatelessWidget {
                 '$done logged',
                 style: const TextStyle(fontSize: 12, color: AppColors.gray300),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the Train tab on the next day of the active plan.
+class _NextWorkoutTile extends StatelessWidget {
+  const _NextWorkoutTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final program = state.activeProgram;
+    final day = program.upNext;
+    final type = day.effectiveType;
+    final color = typeColor(context, type);
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.container,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: color.withValues(alpha: 0.55)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          state.setNextDay(program.nextDay);
+          ShellNav.maybeOf(context)?.go(ShellNav.train);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(type.icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 12),
+              Text(day.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium),
+              const SizedBox(height: 2),
+              Text(
+                day.items.isEmpty
+                    ? '${program.name} - add exercises'
+                    : '${program.name} - ${day.items.length} exercises',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.gray300),
+              ),
+              const SizedBox(height: 8),
+              Text('Next workout - ${type.label}',
+                  style: TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700, color: color)),
             ],
           ),
         ),
