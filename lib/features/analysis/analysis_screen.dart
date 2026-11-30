@@ -135,7 +135,7 @@ class _Bars extends StatelessWidget {
   Widget build(BuildContext context) {
     final max = months.map(_value).fold(0.0, (a, b) => b > a ? b : a);
     return SizedBox(
-      height: height + 18,
+      height: height + 24,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -158,9 +158,13 @@ class _Bars extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(monthShort(m.month),
-                        style: const TextStyle(
-                            color: AppColors.gray400, fontSize: 10)),
+                    SizedBox(
+                      height: 16,
+                      child: Text(m.shortLabel,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              color: AppColors.gray400, fontSize: 10)),
+                    ),
                   ],
                 ),
               ),
