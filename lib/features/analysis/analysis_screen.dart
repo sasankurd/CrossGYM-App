@@ -182,8 +182,15 @@ class AnalysisScreen extends StatefulWidget {
 class _AnalysisScreenState extends State<AnalysisScreen> {
   _Measure _measure = _Measure.volume;
   bool _sample = false;
+  bool _yearly = false;
   int? _before;
   int? _after;
+
+  void _setMode(int i) => setState(() {
+        _yearly = i == 1;
+        _before = null;
+        _after = null;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -191,12 +198,14 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     final now = DateTime.now();
     final real = state.records;
     final logs = _sample ? [...sampleHistory(now)] : real;
-    final months = recentMonths(logs, now);
+    final months = _yearly
+        ? recentYears(logs, now)
+        : recentMonths(logs, now, count: 24);
     final after = _after ?? months.length - 1;
     final before = _before ?? months.length - 2;
     final a = months[before];
     final b = months[after];
-    final lifts = liftChanges(logs, a.month, b.month);
+    final lifts = liftChanges(logs, a.month, b.month, year: _yearly);
     final notes = insights(a, b, lifts);
     final empty = months.every((m) => m.isEmpty);
     final text = Theme.of(context).textTheme;
@@ -235,13 +244,21 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           const SizedBox(height: 12),
           NeoCard(
             child: _Bars(
-              months: months,
+              months: months.length > 12
+                  ? months.sublist(months.length - 12)
+                  : months,
               measure: _measure,
               selected: {a.month, b.month},
             ),
           ),
           const SizedBox(height: 16),
-          const SectionLabel('Compare months'),
+          SubTabs(
+            labels: const ['Months', 'Years'],
+            index: _yearly ? 1 : 0,
+            onChanged: _setMode,
+          ),
+          const SizedBox(height: 12),
+          SectionLabel(_yearly ? 'Compare years' : 'Compare months'),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
@@ -302,7 +319,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 style: text.bodySmall?.copyWith(color: AppColors.gray400))
           else
             for (final l in lifts) ...[
-              _LiftRow(l: l, a: a.month, b: b.month),
+              _LiftRow(l: l),
               const SizedBox(height: 8),
             ],
           if (empty && !_sample) ...[
@@ -351,7 +368,7 @@ class _MonthPicker extends StatelessWidget {
           items: [
             for (var i = 0; i < months.length; i++)
               DropdownMenuItem(
-                  value: i, child: Text(monthLabel(months[i].month))),
+                  value: i, child: Text(months[i].label)),
           ],
           onChanged: (v) {
             if (v != null) onChanged(v);
@@ -390,11 +407,11 @@ class _CompareTable extends StatelessWidget {
           const Expanded(flex: 4, child: SizedBox()),
           Expanded(
               flex: 3,
-              child: Text(monthShort(a.month),
+              child: Text(a.shortLabel,
                   textAlign: TextAlign.right, style: head)),
           Expanded(
               flex: 3,
-              child: Text(monthShort(b.month),
+              child: Text(b.shortLabel,
                   textAlign: TextAlign.right, style: head)),
           const Expanded(
               flex: 3,
@@ -449,11 +466,9 @@ class _Change extends StatelessWidget {
 }
 
 class _LiftRow extends StatelessWidget {
-  const _LiftRow({required this.l, required this.a, required this.b});
+  const _LiftRow({required this.l});
 
   final LiftChange l;
-  final DateTime a;
-  final DateTime b;
 
   @override
   Widget build(BuildContext context) {

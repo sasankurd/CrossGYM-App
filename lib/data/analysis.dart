@@ -33,9 +33,16 @@ class MonthStats {
     required this.volume,
     required this.heaviestKg,
     required this.bestOneRepMax,
+    this.year = false,
   });
 
+  /// First day of the month (or of the year when [year] is true).
   final DateTime month;
+  final bool year;
+
+  String get label => year ? '${month.year}' : monthLabel(month);
+  String get shortLabel => year ? '${month.year}' : monthShort(month);
+  DateTime get end => year ? DateTime(month.year + 1) : addMonths(month, 1);
   final int sessions;
   final int sets;
   final int reps;
@@ -106,18 +113,33 @@ class ExerciseTotals {
   String name = '';
 }
 
-Iterable<WorkoutLog> _inMonth(List<WorkoutLog> logs, DateTime month) {
-  final start = monthStart(month);
-  final end = addMonths(start, 1);
+Iterable<WorkoutLog> _inMonth(List<WorkoutLog> logs, DateTime month,
+    {bool year = false}) {
+  final start = year ? DateTime(month.year) : monthStart(month);
+  final end = year ? DateTime(month.year + 1) : addMonths(start, 1);
   return logs.where((l) =>
       l.exercises.isNotEmpty && !l.at.isBefore(start) && l.at.isBefore(end));
 }
 
+/// Years from the first logged workout with sets up to [now]'s year,
+/// oldest first (at least the current and previous year).
+List<MonthStats> recentYears(List<WorkoutLog> logs, DateTime now) {
+  var first = now.year - 1;
+  for (final l in logs) {
+    if (l.exercises.isNotEmpty && l.at.year < first) first = l.at.year;
+  }
+  return [
+    for (var y = first; y <= now.year; y++)
+      monthStats(logs, DateTime(y), year: true),
+  ];
+}
+
 /// Totals for [month]. Only workouts finished with sets count.
-MonthStats monthStats(List<WorkoutLog> logs, DateTime month) {
+MonthStats monthStats(List<WorkoutLog> logs, DateTime month,
+    {bool year = false}) {
   var sessions = 0, sets = 0, reps = 0;
   var volume = 0.0, top = 0.0, best = 0.0;
-  for (final l in _inMonth(logs, month)) {
+  for (final l in _inMonth(logs, month, year: year)) {
     sessions++;
     for (final e in l.exercises) {
       for (final s in e.sets) {
@@ -131,7 +153,8 @@ MonthStats monthStats(List<WorkoutLog> logs, DateTime month) {
     }
   }
   return MonthStats(
-    month: monthStart(month),
+    month: year ? DateTime(month.year) : monthStart(month),
+    year: year,
     sessions: sessions,
     sets: sets,
     reps: reps,
@@ -150,9 +173,10 @@ List<MonthStats> recentMonths(List<WorkoutLog> logs, DateTime now,
   ];
 }
 
-Map<String, ExerciseTotals> _perExercise(List<WorkoutLog> logs, DateTime m) {
+Map<String, ExerciseTotals> _perExercise(List<WorkoutLog> logs, DateTime m,
+    {bool year = false}) {
   final out = <String, ExerciseTotals>{};
-  for (final l in _inMonth(logs, m)) {
+  for (final l in _inMonth(logs, m, year: year)) {
     for (final e in l.exercises) {
       final t = out.putIfAbsent(e.slug, ExerciseTotals.new)..name = e.name;
       for (final s in e.sets) {
@@ -169,9 +193,10 @@ Map<String, ExerciseTotals> _perExercise(List<WorkoutLog> logs, DateTime m) {
 /// Exercise-by-exercise comparison of [before] and [after], biggest
 /// after-month volume first.
 List<LiftChange> liftChanges(
-    List<WorkoutLog> logs, DateTime before, DateTime after) {
-  final a = _perExercise(logs, before);
-  final b = _perExercise(logs, after);
+    List<WorkoutLog> logs, DateTime before, DateTime after,
+    {bool year = false}) {
+  final a = _perExercise(logs, before, year: year);
+  final b = _perExercise(logs, after, year: year);
   final slugs = {...a.keys, ...b.keys};
   final out = [
     for (final s in slugs)
@@ -205,16 +230,16 @@ List<String> insights(
   }
   if (before.isEmpty) {
     return [
-      'There is nothing to compare against in ${monthLabel(before.month)}. '
-          'This month you did ${after.sessions} session'
+      'There is nothing to compare against in ${before.label}. '
+          'In ${after.label} you did ${after.sessions} session'
           '${after.sessions == 1 ? '' : 's'} and ${_kg(after.volume)} of '
           'volume. That is your starting line.',
     ];
   }
   if (after.isEmpty) {
     return [
-      'No strength sets in ${monthLabel(after.month)} yet, so there is '
-          'nothing to compare with ${monthLabel(before.month)}.',
+      'No strength sets in ${after.label} yet, so there is '
+          'nothing to compare with ${before.label}.',
     ];
   }
   final out = <String>[];
@@ -265,7 +290,7 @@ List<String> insights(
   }
   if (after.sessions < 4) {
     out.add('Only ${after.sessions} session'
-        '${after.sessions == 1 ? '' : 's'} this month. A few more gives '
+        '${after.sessions == 1 ? '' : 's'} in ${after.label}. A few more gives '
         'a more reliable comparison.');
   }
   return out;

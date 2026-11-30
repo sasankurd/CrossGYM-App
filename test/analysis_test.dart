@@ -61,4 +61,18 @@ void main() {
     final months = recentMonths(sampleHistory(DateTime(2026, 11, 28)), DateTime(2026, 11, 28));
     expect(months.last.volume, greaterThan(months[months.length - 2].volume));
   });
+
+  test('years can be compared whole', () {
+    final logs = [
+      log(DateTime(2025, 3, 5), 100),
+      log(DateTime(2025, 9, 5), 100),
+      log(DateTime(2026, 2, 5), 110),
+    ];
+    final y = recentYears(logs, DateTime(2026, 11, 30));
+    expect(y.map((e) => e.label), ['2025', '2026']);
+    expect(y.first.sessions, 2);
+    final lifts = liftChanges(logs, DateTime(2025), DateTime(2026), year: true);
+    expect(lifts.single.verdict, Overload.up);
+    expect(insights(y.first, y.last, lifts).first, contains('Total volume'));
+  });
 }

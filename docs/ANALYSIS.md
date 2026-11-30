@@ -1,6 +1,6 @@
 # Progress analysis
 
-Hub card and full screen that compare strength progress month by month.
+Hub card and full screen that compare strength progress month by month, or whole years (Months / Years switch, any two periods).
 
 - Source: sets ticked during **Start workout**. Finishing stores each
   exercise's completed (reps, kg) sets on the workout log (`ex` in JSON).
