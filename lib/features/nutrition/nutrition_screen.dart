@@ -8,6 +8,8 @@ import 'add_food_sheet.dart';
 import 'calorie_charts.dart';
 import 'calorie_summary.dart';
 import 'food_image.dart';
+import 'voice_food_sheet.dart';
+import '../profile/photo_picker.dart';
 
 /// The calorie tracker: one day at a time, grouped by meal.
 class NutritionScreen extends StatefulWidget {
@@ -37,6 +39,19 @@ class _NutritionScreenState extends State<NutritionScreen> {
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     return '${months[_day.month - 1]} ${_day.day}';
+  }
+
+  Future<void> _snap(BuildContext context) async {
+    final photo = await pickPhoto(context, square: false, maxSide: 640);
+    if (photo == null || !context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.sheet,
+      builder: (_) =>
+          VoiceFoodSheet(day: _day, photo: photo, autoListen: false),
+    );
   }
 
   @override
@@ -98,12 +113,29 @@ class _NutritionScreenState extends State<NutritionScreen> {
         const SizedBox(height: 8),
         CalorieCard(day: _day, openable: false),
         const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: () => showAddFoodSheet(context, _day),
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add food'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-        ),
+        Row(children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () => showAddFoodSheet(context, _day),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Add food'),
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.outlined(
+            tooltip: 'Add by voice',
+            onPressed: () => showVoiceFoodSheet(context, _day),
+            icon: const Icon(Icons.mic_none),
+          ),
+          const SizedBox(width: 4),
+          IconButton.outlined(
+            tooltip: 'Add from a photo',
+            onPressed: () => _snap(context),
+            icon: const Icon(Icons.photo_camera_outlined),
+          ),
+        ]),
         const SizedBox(height: 16),
         WeekCalorieChart(day: _day),
         const SizedBox(height: 12),

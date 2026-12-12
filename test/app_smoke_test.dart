@@ -1,6 +1,8 @@
 import 'package:crossgym/data/food_photos.dart';
 import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/features/analysis/analysis_screen.dart';
+import 'package:crossgym/features/assistant/assistant_screen.dart';
+import 'package:crossgym/features/nutrition/voice_food_sheet.dart';
 import 'package:crossgym/features/plan/wod_screen.dart';
 import 'package:crossgym/features/plan/workout_session_screen.dart';
 import 'package:crossgym/features/social/social_screen.dart';
@@ -160,6 +162,19 @@ void main() {
     await tester.tap(find.text('Show exercises (1)'));
     await tester.pump();
     expect(find.text('Hide exercises'), findsOneWidget);
+  });
+  screenTest('Assistant', () => const AssistantScreen(),
+      expectText: 'Assistant', interact: (tester) async {
+    await tester.tap(find.text('How many calories do I have left?'));
+    await tester.pump();
+    expect(find.textContaining('cal left'), findsOneWidget);
+  });
+  screenTest('Voice food sheet', () => VoiceFoodSheet(
+          day: DateTime.now(),
+          initialText: 'two boiled eggs and a plate of rice for lunch',
+          autoListen: false),
+      expectText: 'Add by voice', interact: (tester) async {
+    expect(find.textContaining('Add 2 foods'), findsOneWidget);
   });
   screenTest('Progress analysis', () => const AnalysisScreen(),
       expectText: 'Progress analysis', interact: (tester) async {

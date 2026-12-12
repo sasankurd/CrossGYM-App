@@ -9,10 +9,10 @@ import '../../data/models.dart';
 import '../nutrition/calorie_summary.dart';
 import '../watch/heart_widgets.dart';
 import '../analysis/analysis_screen.dart';
+import '../assistant/assistant_screen.dart';
 import '../records/records_section.dart';
 import '../rank/rank_widgets.dart';
 import 'recovery_map.dart';
-import 'coach_sheet.dart';
 import '../workouts/workout_type_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -40,12 +40,29 @@ class DashboardScreen extends StatelessWidget {
           trailing: [
             const WatchButton(),
             IconButton.filled(
-              onPressed: () => showCoachSheet(context),
-              tooltip: 'Coach',
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AssistantScreen())),
+              tooltip: 'Assistant',
               icon: const Icon(Icons.auto_awesome, size: 18),
             ),
           ],
         ),
+        const SizedBox(height: 4),
+        NeoCard(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const AssistantScreen())),
+          child: Row(children: [
+            const Icon(Icons.auto_awesome, color: AppColors.volt),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('Ask your assistant: calories, training, progress '
+                  'or tell it what you ate'),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.gray400),
+          ]),
+        ),
+        const SizedBox(height: 12),
         NeoCard(
           accent: true,
           child: Row(
