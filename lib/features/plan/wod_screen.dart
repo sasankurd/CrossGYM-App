@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../data/interval_timer.dart';
+import '../timers/interval_timer_screen.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/exercise_art.dart';
@@ -142,6 +145,21 @@ class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
                     child: const Text('Copy text'),
                   ),
                 ]),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) => IntervalTimerScreen(
+                              initialMode: switch (wod.type) {
+                                WodType.amrap => TimerMode.amrap,
+                                WodType.emom => TimerMode.emom,
+                                WodType.tabata => TimerMode.tabata,
+                                _ => TimerMode.forTime,
+                              },
+                              initialMinutes: wod.minutes))),
+                  icon: const Icon(Icons.timer_outlined),
+                  label: const Text('Start timer for this WOD'),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'Weights are common starting points, not advice for your '

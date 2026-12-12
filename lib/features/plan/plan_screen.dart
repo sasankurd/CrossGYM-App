@@ -10,6 +10,9 @@ import 'exercise_picker.dart';
 import 'program_picker.dart';
 import '../../data/format.dart';
 import 'share_plan_sheet.dart';
+import '../timers/interval_timer_screen.dart';
+import 'pain_sheet.dart';
+import '../../data/injury.dart';
 import 'wod_screen.dart';
 import 'workout_session_screen.dart';
 
@@ -168,6 +171,33 @@ class _PlanScreenState extends State<PlanScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        NeoCard(
+          radius: 20,
+          padding: const EdgeInsets.all(16),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const IntervalTimerScreen())),
+          child: Row(
+            children: [
+              const Icon(Icons.timer_outlined, color: AppColors.cyan),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Workout timers', style: text.titleMedium),
+                    Text(
+                      'AMRAP, EMOM, Tabata, intervals and For time, with beeps '
+                      'and voice.',
+                      style: text.bodySmall?.copyWith(color: AppColors.gray400),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.gray400),
+            ],
+          ),
+        ),
         const SizedBox(height: 16),
         _LastWeekCard(logs: state.lastWeekLogs),
         const SizedBox(height: 16),
@@ -210,7 +240,9 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
         const SizedBox(height: 12),
         _DayHeader(dayIndex: _day, day: day, isNext: _day == program.nextDay),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        _PainBar(dayIndex: _day),
+        const SizedBox(height: 8),
         FilledButton.icon(
           onPressed: items.isEmpty ? null : () => _start(state),
           icon: const Icon(Icons.play_arrow),
@@ -308,6 +340,41 @@ class _PlanScreenState extends State<PlanScreen> {
             ],
         ],
       ],
+    );
+  }
+}
+
+/// Shows flagged sore spots and opens the swap tool.
+class _PainBar extends StatelessWidget {
+  const _PainBar({required this.dayIndex});
+
+  final int dayIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final flags = state.painFlags;
+    final hits = suggestSwaps(state.planFor(dayIndex), state.painAreas).length;
+    return NeoCard(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      onTap: () => showPainSheet(context, dayIndex),
+      child: Row(children: [
+        Icon(Icons.healing,
+            size: 20, color: flags.isEmpty ? AppColors.gray400 : AppColors.amber),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            flags.isEmpty
+                ? 'Sore or injured? Flag it and swap exercises'
+                : '${flags.map((f) => f.label).join(', ')}'
+                    '${hits == 0 ? '' : ' - $hits exercise${hits == 1 ? '' : 's'} to swap'}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: flags.isEmpty ? AppColors.gray300 : AppColors.amber),
+          ),
+        ),
+        const Icon(Icons.chevron_right, color: AppColors.gray400),
+      ]),
     );
   }
 }

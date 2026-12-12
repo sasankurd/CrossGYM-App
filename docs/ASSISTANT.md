@@ -17,3 +17,23 @@ app itself.
 (calories left, next planned workout, month-to-month progress, readiness,
 streak) plus "I had ..." sentences that open the voice review sheet. Not a
 language model; it says so on screen.
+
+# Timers, pain swaps, meal prep
+
+**Workout timers (Train tab, or "Start timer" on a generated WOD).** AMRAP,
+EMOM, E2MOM, Tabata, custom intervals and For time (`lib/data/interval_timer.dart`).
+Beeps use the browser's Web Audio, voice uses its speech synthesis, and the
+screen is kept awake where the browser allows it. Browsers only allow sound
+after a tap, so the first beep comes from the Start button. Finishing offers
+"Log this workout".
+
+**Pain and soreness (Train tab, under the day).** `lib/data/injury.dart` is a
+hand-made table: for each exercise, the muscle it trains and the joints it
+loads. Flag a sore area and each exercise in the day that loads it gets a
+swap to the first exercise for the same muscle that does not. When nothing in
+the app fits, it says so instead of inventing one. Not medical advice.
+
+**Grocery list and meal prep (Fuel tab).** `lib/data/meal_prep.dart`: fixed
+meal templates sized to your calorie target, with the same lunch/dinner for two
+days in a row so you cook once and eat twice, a combined grocery list in
+cooked weights with a rough raw/dry buying hint, and prep steps.

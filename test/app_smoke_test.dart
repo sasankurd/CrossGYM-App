@@ -1,6 +1,10 @@
 import 'package:crossgym/data/food_photos.dart';
 import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/features/analysis/analysis_screen.dart';
+import 'package:crossgym/features/timers/interval_timer_screen.dart';
+import 'package:crossgym/features/nutrition/meal_prep_screen.dart';
+import 'package:crossgym/features/plan/pain_sheet.dart';
+import 'package:crossgym/data/interval_timer.dart';
 import 'package:crossgym/features/assistant/assistant_screen.dart';
 import 'package:crossgym/features/nutrition/voice_food_sheet.dart';
 import 'package:crossgym/features/plan/wod_screen.dart';
@@ -10,6 +14,7 @@ import 'package:crossgym/core/theme.dart';
 import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/nutrition.dart';
 import 'package:crossgym/data/models.dart';
+import 'package:crossgym/data/injury.dart';
 import 'package:crossgym/features/auth/auth_screen.dart';
 import 'package:crossgym/features/home/dashboard_screen.dart';
 import 'package:crossgym/features/nutrition/nutrition_screen.dart';
@@ -175,6 +180,39 @@ void main() {
           autoListen: false),
       expectText: 'Add by voice', interact: (tester) async {
     expect(find.textContaining('Add 2 foods'), findsOneWidget);
+  });
+  screenTest('Timer setup', () => const IntervalTimerScreen(),
+      expectText: 'Workout timer', interact: (tester) async {
+    await tester.tap(find.text('Tabata'));
+    await tester.pump();
+    await tester.tap(find.text('Start timer'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Get ready'), findsWidgets);
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+  });
+  screenTest('Timer running', () => TimerRunScreen(plan: amrapPlan(5)),
+      expectText: 'AMRAP 5 min');
+  screenTest('Meal prep', () => const MealPrepScreen(),
+      expectText: 'Grocery list and meal prep', interact: (tester) async {
+    await tester.tap(find.text('Make my plan'));
+    await tester.pump();
+    expect(find.textContaining('Average'), findsOneWidget);
+    await tester.tap(find.text('Grocery'));
+    await tester.pump();
+    expect(find.textContaining('ticked'), findsOneWidget);
+  });
+  screenTest('Pain sheet', () => const PainSheet(dayIndex: 0),
+      expectText: 'Pain and soreness',
+      setup: (s) {
+    s.addToPlan(0, exerciseBySlug('squat')!);
+    s.setPain(const PainFlag(BodyArea.knee, PainSide.left));
+  }, interact: (tester) async {
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -300));
+    await tester.pump();
+    expect(find.textContaining('Squat'), findsWidgets);
   });
   screenTest('Progress analysis', () => const AnalysisScreen(),
       expectText: 'Progress analysis', interact: (tester) async {

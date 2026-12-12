@@ -8,6 +8,7 @@ import 'add_food_sheet.dart';
 import 'calorie_charts.dart';
 import 'calorie_summary.dart';
 import 'food_image.dart';
+import 'meal_prep_screen.dart';
 import 'voice_food_sheet.dart';
 import '../profile/photo_picker.dart';
 
@@ -136,6 +137,30 @@ class _NutritionScreenState extends State<NutritionScreen> {
             icon: const Icon(Icons.photo_camera_outlined),
           ),
         ]),
+        const SizedBox(height: 12),
+        NeoCard(
+          radius: 16,
+          padding: const EdgeInsets.all(14),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const MealPrepScreen())),
+          child: Row(children: [
+            const Icon(Icons.shopping_basket_outlined, color: AppColors.volt),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Grocery list and meal prep', style: text.titleMedium),
+                  Text(
+                    'Plan days of meals for your target, get the shopping list.',
+                    style: text.bodySmall?.copyWith(color: AppColors.gray400),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.gray400),
+          ]),
+        ),
         const SizedBox(height: 16),
         WeekCalorieChart(day: _day),
         const SizedBox(height: 12),

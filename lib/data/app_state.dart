@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/tokens.dart';
 import 'accounts.dart';
 import 'exercise_catalog.dart';
+import 'injury.dart';
 import 'models.dart';
 import 'nutrition.dart';
 import 'program_templates.dart';
@@ -151,6 +152,7 @@ class AppState extends ChangeNotifier {
     _loadSocial(a.id);
     _loadPrograms(a.id);
     _loadSession(a.id);
+    _loadPain(a.id);
     notifyListeners();
   }
 
@@ -939,6 +941,80 @@ class AppState extends ChangeNotifier {
   void setNextDay(int day) {
     if (_dayAt(day) == null) return;
     activeProgram.nextDay = day;
+    _programsChanged();
+  }
+
+  // ---- pain flags and swaps -------------------------------------------------
+
+  final List<PainFlag> _pain = [];
+
+  /// Sore spots the person flagged. Saved per account.
+  List<PainFlag> get painFlags => List.unmodifiable(_pain);
+  Set<BodyArea> get painAreas => {for (final f in _pain) f.area};
+
+  void _loadPain(String id) {
+    _pain.clear();
+    final raw = _prefs?.getString('pain:$id');
+    if (raw == null) return;
+    try {
+      for (final j in jsonDecode(raw) as List<dynamic>) {
+        final f = PainFlag.fromJson(j);
+        if (f != null) _pain.add(f);
+      }
+    } on Object {
+      _pain.clear();
+    }
+  }
+
+  void _savePain() {
+    final id = _account?.id;
+    if (id == null) return;
+    _prefs?.setString('pain:$id', jsonEncode([for (final f in _pain) f.toJson()]));
+  }
+
+  void setPain(PainFlag f) {
+    _pain.removeWhere((x) => x.area == f.area);
+    _pain.add(f);
+    _savePain();
+    notifyListeners();
+  }
+
+  void clearPain(BodyArea a) {
+    _pain.removeWhere((x) => x.area == a);
+    _savePain();
+    notifyListeners();
+  }
+
+  /// Replaces exercises in [day] as suggested. Reps are kept; weights are
+  /// reset to 0 because a different exercise needs a different load.
+  /// Returns what to pass to [undoSwaps].
+  List<(int, PlannedExercise)> applySwaps(int day, List<Swap> swaps) {
+    final d = _dayAt(day);
+    final undo = <(int, PlannedExercise)>[];
+    if (d == null) return undo;
+    for (final s in swaps) {
+      final to = s.to;
+      if (to == null) continue;
+      final i = d.items.indexWhere((p) => p.id == s.itemId);
+      if (i < 0) continue;
+      final old = d.items[i];
+      final fresh = PlannedExercise(id: old.id, exercise: to);
+      fresh.sets
+        ..clear()
+        ..addAll([for (final x in old.sets) SetEntry(reps: x.reps, kg: 0)]);
+      d.items[i] = fresh;
+      undo.add((i, old));
+    }
+    _programsChanged();
+    return undo;
+  }
+
+  void undoSwaps(int day, List<(int, PlannedExercise)> undo) {
+    final d = _dayAt(day);
+    if (d == null) return;
+    for (final (i, old) in undo) {
+      if (i < d.items.length) d.items[i] = old;
+    }
     _programsChanged();
   }
 
