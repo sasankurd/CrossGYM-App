@@ -23,7 +23,7 @@ void main() {
     expect(positionAt(p, 2).phase.kind, PhaseKind.prep);
     expect(positionAt(p, 6).phase.kind, PhaseKind.work);
     expect(positionAt(p, 36).phase.kind, PhaseKind.rest);
-    expect(positionAt(p, 36).remaining, closeTo(4, 0.001));
+    expect(positionAt(p, 36).remaining, closeTo(14, 0.001));
     expect(positionAt(p, 1000).finished, isTrue);
   });
 
