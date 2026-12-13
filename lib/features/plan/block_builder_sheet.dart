@@ -86,7 +86,9 @@ class _BlockBuilderState extends State<BlockBuilder> {
                   onSelected: (_) => setState(() => _mode = m),
                 ),
               ),
-            const Spacer(),
+          ]),
+          Row(children: [
+            const Expanded(child: Text('Length')),
             IconButton(
               tooltip: 'Fewer minutes',
               onPressed:
