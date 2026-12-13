@@ -15,6 +15,7 @@ import 'package:crossgym/data/app_state.dart';
 import 'package:crossgym/data/nutrition.dart';
 import 'package:crossgym/data/models.dart';
 import 'package:crossgym/data/injury.dart';
+import 'package:crossgym/features/plan/block_builder_sheet.dart';
 import 'package:crossgym/features/auth/auth_screen.dart';
 import 'package:crossgym/features/home/dashboard_screen.dart';
 import 'package:crossgym/features/nutrition/nutrition_screen.dart';
@@ -180,6 +181,16 @@ void main() {
           autoListen: false),
       expectText: 'Add by voice', interact: (tester) async {
     expect(find.textContaining('Add 2 foods'), findsOneWidget);
+  });
+  screenTest('Block builder', () => const BlockBuilder(dayIndex: 0),
+      expectText: 'Build a block', interact: (tester) async {
+    await tester.tap(find.text('Burpee').first);
+    await tester.pump();
+    expect(find.textContaining('Add AMRAP 12 min with 1 exercise'),
+        findsOneWidget);
+    await tester.tap(find.text('EMOM'));
+    await tester.pump();
+    expect(find.textContaining('Add EMOM 12 min'), findsOneWidget);
   });
   screenTest('Timer setup', () => const IntervalTimerScreen(),
       expectText: 'Workout timer', interact: (tester) async {

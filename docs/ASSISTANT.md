@@ -37,3 +37,9 @@ the app fits, it says so instead of inventing one. Not medical advice.
 meal templates sized to your calorie target, with the same lunch/dinner for two
 days in a row so you cook once and eat twice, a combined grocery list in
 cooked weights with a rough raw/dry buying hint, and prep steps.
+
+**AMRAP / EMOM blocks (Train tab, grouped-cards button next to Add exercise).**
+Pick several exercises, choose AMRAP or EMOM and the minutes, set reps for each,
+and they are added to the day as one block card (`lib/data/block.dart`). EMOM
+with several moves takes turns, one move per minute. The card has a Start timer
+button that opens the matching timer.

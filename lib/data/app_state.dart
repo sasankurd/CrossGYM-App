@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/tokens.dart';
 import 'accounts.dart';
+import 'block.dart';
 import 'exercise_catalog.dart';
 import 'injury.dart';
 import 'models.dart';
@@ -1038,6 +1039,22 @@ class AppState extends ChangeNotifier {
     _programsChanged();
   }
 
+  /// Adds several exercises as one AMRAP or EMOM block.
+  void addBlockToPlan(int day, BlockMode mode, int minutes,
+      List<(Exercise, int)> moves) {
+    final d = _dayAt(day);
+    if (d == null || moves.isEmpty) return;
+    d.items.add(PlannedExercise(
+      id: _nextPlannedId++,
+      exercise: moves.first.$1,
+      title: blockTitle(mode, minutes),
+      note: blockNote(mode, minutes, [for (final m in moves) (m.$1.name, m.$2)]),
+      blockMode: mode.name,
+      blockMinutes: minutes,
+    )..open = true);
+    _programsChanged();
+  }
+
   void removeFromPlan(int day, PlannedExercise p) {
     _dayAt(day)?.items.removeWhere((x) => x.id == p.id);
     _programsChanged();
@@ -1231,6 +1248,8 @@ class AppState extends ChangeNotifier {
                         'sub': x.exercise.sub,
                         'title': x.title,
                         'note': x.note,
+                        if (x.blockMode != null) 'bm': x.blockMode,
+                        if (x.blockMode != null) 'bmin': x.blockMinutes,
                         'open': x.open,
                         'sets': [
                           for (final st in x.sets) [st.reps, st.kg],
@@ -1275,6 +1294,8 @@ class AppState extends ChangeNotifier {
               ),
               title: xm['title'] as String?,
               note: xm['note'] as String?,
+              blockMode: xm['bm'] as String?,
+              blockMinutes: (xm['bmin'] as num?)?.toInt() ?? 0,
             )..open = xm['open'] as bool? ?? false;
             item.sets
               ..clear()

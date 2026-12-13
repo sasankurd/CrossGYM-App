@@ -272,6 +272,8 @@ class PlannedExercise {
     required this.exercise,
     this.title,
     this.note,
+    this.blockMode,
+    this.blockMinutes = 0,
   }) : sets = [SetEntry(), SetEntry(), SetEntry()];
 
   final int id;
@@ -283,6 +285,10 @@ class PlannedExercise {
   /// Free text shown instead of sets, for a generated workout.
   final String? note;
   bool get isWod => note != null;
+
+  /// Set when this card is a grouped AMRAP or EMOM block ('amrap'/'emom').
+  final String? blockMode;
+  final int blockMinutes;
   final List<SetEntry> sets;
 
   /// Whether the sets are revealed (the star is on).

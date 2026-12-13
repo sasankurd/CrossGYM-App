@@ -8,7 +8,10 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
 import '../../data/format.dart';
+import '../../data/block.dart';
+import '../../data/interval_timer.dart';
 import '../../data/models.dart';
+import '../timers/interval_timer_screen.dart';
 
 /// Run one plan day: edit reps and weight per set, tick sets off, and get a
 /// rest countdown after each set. A clock shows the total workout time.
@@ -462,7 +465,26 @@ class _ExerciseBlock extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (planned.isWod)
-            Text(planned.note!, style: text.bodyMedium?.copyWith(height: 1.5))
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(planned.note!,
+                    style: text.bodyMedium?.copyWith(height: 1.5)),
+                if (planned.blockMode != null)
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => IntervalTimerScreen(
+                                initialMode:
+                                    planned.blockMode == BlockMode.emom.name
+                                        ? TimerMode.emom
+                                        : TimerMode.amrap,
+                                initialMinutes: planned.blockMinutes))),
+                    icon: const Icon(Icons.timer_outlined, size: 18),
+                    label: const Text('Start timer'),
+                  ),
+              ],
+            )
           else ...[
             for (var i = 0; i < planned.sets.length; i++)
               _SessionSet(

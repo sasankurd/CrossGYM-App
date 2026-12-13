@@ -12,6 +12,9 @@ import '../../data/format.dart';
 import 'share_plan_sheet.dart';
 import '../timers/interval_timer_screen.dart';
 import 'pain_sheet.dart';
+import 'block_builder_sheet.dart';
+import '../../data/block.dart';
+import '../../data/interval_timer.dart';
 import '../../data/injury.dart';
 import 'wod_screen.dart';
 import 'workout_session_screen.dart';
@@ -268,7 +271,16 @@ class _PlanScreenState extends State<PlanScreen> {
                 label: const Text('Add exercise'),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Group exercises into an AMRAP or EMOM',
+              onPressed: () async {
+                await showBlockBuilder(context, _day);
+                if (mounted) setState(() => _showExercises = true);
+              },
+              icon: const Icon(Icons.view_agenda_outlined),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -532,6 +544,22 @@ class _PlannedCard extends StatelessWidget {
               child: Text(planned.note!,
                   style: text.bodyMedium?.copyWith(height: 1.5)),
             ),
+            if (planned.blockMode != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) => IntervalTimerScreen(
+                              initialMode: planned.blockMode ==
+                                      BlockMode.emom.name
+                                  ? TimerMode.emom
+                                  : TimerMode.amrap,
+                              initialMinutes: planned.blockMinutes))),
+                  icon: const Icon(Icons.timer_outlined, size: 18),
+                  label: const Text('Start timer'),
+                ),
+              ),
           ] else if (planned.open) ...[
             const SizedBox(height: 10),
             const Divider(),
