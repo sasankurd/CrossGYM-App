@@ -4,8 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'tokens.dart';
 
 /// Inter throughout: heavy and tightly tracked for headings, regular for body.
-ThemeData buildTheme(AnimeTheme t) {
-  final scheme = ColorScheme.dark(
+ThemeData buildTheme(AnimeTheme t, {bool light = false}) {
+  final brightness = light ? Brightness.light : Brightness.dark;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: t.primary,
+    brightness: brightness,
+  ).copyWith(
     primary: t.primary,
     onPrimary: AppColors.canvas,
     secondary: t.secondary,
@@ -19,7 +23,7 @@ ThemeData buildTheme(AnimeTheme t) {
   );
 
   final inter = GoogleFonts.interTextTheme(
-    ThemeData(brightness: Brightness.dark).textTheme,
+    ThemeData(brightness: brightness).textTheme,
   ).apply(bodyColor: AppColors.text, displayColor: AppColors.text);
 
   TextStyle? grotesk(TextStyle? s, FontWeight w) => s == null
@@ -47,7 +51,7 @@ ThemeData buildTheme(AnimeTheme t) {
 
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.canvas,
     canvasColor: AppColors.container,

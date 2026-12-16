@@ -28,6 +28,7 @@ class AppState extends ChangeNotifier {
       : _prefs = prefs,
         watch = WatchLink(source: heartRate) {
     lang = AppLang.fromCode(_prefs?.getString('lang'));
+    appearance = AppearanceMode.fromName(_prefs?.getString('appearance'));
     _loadAccounts();
     _seed();
     _restoreSession();
@@ -469,6 +470,16 @@ class AppState extends ChangeNotifier {
 
   int get themeIndex => _themeIndex;
   AnimeTheme get theme => kAnimeThemes[_themeIndex];
+
+  /// Dark, light, or follow the phone. Dark until the person chooses.
+  late AppearanceMode appearance;
+
+  void setAppearance(AppearanceMode value) {
+    if (value == appearance) return;
+    appearance = value;
+    _prefs?.setString('appearance', value.name);
+    notifyListeners();
+  }
 
   void setTheme(int index) {
     if (index < 0 || index >= kAnimeThemes.length) return;

@@ -114,6 +114,8 @@ void main() {
   screenTest('first-run questions', () => const OnboardingScreen(),
       expectText: 'About you');
   screenTest('Hub', () => const DashboardScreen(), expectText: 'Command hub');
+  screenTest('Hub shows today\'s workout first', () => const DashboardScreen(),
+      expectText: "Today's workout");
   void sample(AppState st) {
     st.addRecord(WorkoutLog(WorkoutType.running, DateTime.now(),
         id: 'r1', title: 'Run', durationSec: 1800, distanceM: 5000, avgHr: 150));

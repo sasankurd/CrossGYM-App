@@ -38,11 +38,34 @@ class CrossGymApp extends StatefulWidget {
   State<CrossGymApp> createState() => _CrossGymAppState();
 }
 
-class _CrossGymAppState extends State<CrossGymApp> {
+class _CrossGymAppState extends State<CrossGymApp>
+    with WidgetsBindingObserver {
   late final AppState _state = AppState(prefs: widget.prefs);
+
+  /// Whether the light palette should be on, from the saved choice.
+  bool get _wantLight => switch (_state.appearance) {
+        AppearanceMode.dark => false,
+        AppearanceMode.light => true,
+        AppearanceMode.system =>
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.light,
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    AppPalette.light = _wantLight;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (_state.appearance == AppearanceMode.system) setState(() {});
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _state.dispose();
     super.dispose();
   }
@@ -54,7 +77,15 @@ class _CrossGymAppState extends State<CrossGymApp> {
       child: ListenableBuilder(
         listenable: _state,
         builder: (context, _) {
-          final theme = buildTheme(_state.theme);
+          final light = _wantLight;
+          if (AppPalette.light != light) {
+            AppPalette.light = light;
+            // Colors are read when drawn, so ask every widget to redraw.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              WidgetsBinding.instance.reassembleApplication().ignore();
+            });
+          }
+          final theme = buildTheme(_state.theme, light: light);
           final lang = _state.lang;
           return LangScope(
             lang: lang,
@@ -66,7 +97,7 @@ class _CrossGymAppState extends State<CrossGymApp> {
             debugShowCheckedModeBanner: false,
             theme: theme,
             darkTheme: theme,
-            themeMode: ThemeMode.dark,
+            themeMode: light ? ThemeMode.light : ThemeMode.dark,
             builder: (context, child) => Directionality(
               textDirection: lang.rtl ? TextDirection.rtl : TextDirection.ltr,
               child: AmbientBackground(child: child ?? const SizedBox.shrink()),

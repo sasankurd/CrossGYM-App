@@ -76,6 +76,28 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const NeoCard(child: LanguagePicker()),
               const SizedBox(height: 20),
+              const SectionLabel('Appearance'),
+              const SizedBox(height: 8),
+              NeoCard(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final m in AppearanceMode.values)
+                      ChoiceChip(
+                        label: Text(switch (m) {
+                          AppearanceMode.dark => 'Dark',
+                          AppearanceMode.light => 'Light',
+                          AppearanceMode.system => 'Same as phone',
+                        }),
+                        selected: state.appearance == m,
+                        showCheckmark: false,
+                        onSelected: (_) => state.setAppearance(m),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               const SectionLabel('Color theme'),
               const SizedBox(height: 8),
               NeoCard(

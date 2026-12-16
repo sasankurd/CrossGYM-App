@@ -346,4 +346,13 @@ const Map<String, List<String>> kTranslations = {
   'Run and walk': ['ڕاکردن و پیاسە', 'جري ومشي', 'دویدن و پیاده‌روی', 'Koş ve yürü', 'Correr y caminar', 'Course et marche', 'Laufen und Gehen', 'Бег и ходьба'],
   'Upper body and spine': ['سەرەوەی جەستە و بڕبڕەی پشت', 'الجزء العلوي من الجسم والعمود الفقري', 'بالاتنه و ستون فقرات', 'Üst vücut ve omurga', 'Tren superior y columna', 'Haut du corps et colonne', 'Oberkörper und Wirbelsäule', 'Верх тела и позвоночник'],
   'Weightlifting': ['بەرزکردنەوەی کێش', 'رفع الأثقال', 'وزنه‌برداری', 'Halter', 'Halterofilia', 'Haltérophilie', 'Gewichtheben', 'Тяжёлая атлетика'],
+  'Today\'s workout': ['ڕاهێنانی ئەمڕۆ', 'تمرين اليوم', 'تمرین امروز', 'Bugünün antrenmanı', 'Entrenamiento de hoy', 'Séance du jour', 'Heutiges Training', 'Тренировка на сегодня'],
+  'Start workout': ['دەستپێکردنی ڕاهێنان', 'ابدأ التمرين', 'شروع تمرین', 'Antrenmanı başlat', 'Empezar entrenamiento', 'Démarrer la séance', 'Training starten', 'Начать тренировку'],
+  'Resume workout ({0})': ['بەردەوامبوون لە ڕاهێنان ({0})', 'استئناف التمرين ({0})', 'ادامه تمرین ({0})', 'Antrenmanı sürdür ({0})', 'Reanudar entrenamiento ({0})', 'Reprendre la séance ({0})', 'Training fortsetzen ({0})', 'Продолжить тренировку ({0})'],
+  'and {0} more': ['و {0} دیکە', 'و{0} أخرى', 'و {0} مورد دیگر', 've {0} tane daha', 'y {0} más', 'et {0} de plus', 'und {0} weitere', 'и ещё {0}'],
+  'Add an exercise to start building this day.': ['جووڵەیەک زیاد بکە بۆ دروستکردنی ئەم ڕۆژە.', 'أضف تمرينًا لبدء بناء هذا اليوم.', 'برای ساختن این روز یک تمرین اضافه کنید.', 'Bu günü oluşturmaya başlamak için bir egzersiz ekle.', 'Añade un ejercicio para empezar a armar este día.', 'Ajoutez un exercice pour commencer ce jour.', 'Füge eine Übung hinzu, um diesen Tag zu planen.', 'Добавьте упражнение, чтобы составить этот день.'],
+  'Appearance': ['دیمەن', 'المظهر', 'ظاهر', 'Görünüm', 'Apariencia', 'Apparence', 'Darstellung', 'Внешний вид'],
+  'Dark': ['تاریک', 'داكن', 'تیره', 'Koyu', 'Oscuro', 'Sombre', 'Dunkel', 'Тёмная'],
+  'Light': ['ڕووناک', 'فاتح', 'روشن', 'Açık', 'Claro', 'Clair', 'Hell', 'Светлая'],
+  'Same as phone': ['وەک مۆبایل', 'مثل الهاتف', 'مانند گوشی', 'Telefonla aynı', 'Igual que el teléfono', 'Comme le téléphone', 'Wie das Telefon', 'Как на телефоне'],
 };

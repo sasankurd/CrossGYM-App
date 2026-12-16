@@ -3,6 +3,8 @@ import 'package:crossgym/core/i18n.dart';
 
 import '../../core/shell_nav.dart';
 import '../plan/share_plan_sheet.dart';
+import '../plan/workout_session_screen.dart';
+import '../../data/format.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
@@ -50,6 +52,8 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
+        const TodayWorkoutCard(),
+        const SizedBox(height: 12),
         NeoCard(
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => const AssistantScreen())),
@@ -507,6 +511,159 @@ class _NextWorkoutTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The next workout of the active plan, large and first on the Hub.
+class TodayWorkoutCard extends StatelessWidget {
+  const TodayWorkoutCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final program = state.activeProgram;
+    final day = program.upNext;
+    final type = day.effectiveType;
+    final color = typeColor(context, type);
+    final text = Theme.of(context).textTheme;
+    final running = state.sessionDayIndex == program.nextDay;
+    final blocked = state.session != null && !running;
+    final shown = day.items.take(5).toList();
+    final more = day.items.length - shown.length;
+
+    Future<void> start() async {
+      if (blocked) {
+        // Another workout is paused: the Train tab explains the choice.
+        ShellNav.maybeOf(context)?.go(ShellNav.train);
+        return;
+      }
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => WorkoutSessionScreen(dayIndex: program.nextDay)));
+    }
+
+    String detail(PlannedExercise p) {
+      if (p.note != null) return p.blockMode != null ? '' : 'WOD';
+      final sets = p.sets;
+      if (sets.isEmpty) return '';
+      final kg = sets.first.kg;
+      return '${sets.length} x ${sets.first.reps}'
+          '${kg > 0 ? ' @ ${kg.toStringAsFixed(kg % 1 == 0 ? 0 : 1)} kg' : ''}';
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: color.withValues(alpha: 0.7), width: 1.5),
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(type.icon, color: color, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Today's workout",
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: color)),
+                    Text(day.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.headlineSmall),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Share next workout'),
+                onPressed: () => sharePlanDay(context, program, day),
+                icon: const Icon(Icons.ios_share,
+                    size: 20, color: AppColors.gray300),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${program.name} - ${type.label}',
+            style: const TextStyle(fontSize: 13, color: AppColors.gray300),
+          ),
+          const SizedBox(height: 12),
+          if (day.items.isEmpty)
+            const Text('Add an exercise to start building this day.',
+                style: TextStyle(fontSize: 14, color: AppColors.gray300))
+          else ...[
+            for (final p in shown)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(Icons.circle, size: 7, color: color),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(p.title ?? p.exercise.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                    Text(detail(p),
+                        style: const TextStyle(
+                            fontSize: 13, color: AppColors.gray300)),
+                  ],
+                ),
+              ),
+            if (more > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('and $more more',
+                    style: const TextStyle(
+                        fontSize: 13, color: AppColors.gray300)),
+              ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: day.items.isEmpty && !running
+                      ? () => ShellNav.maybeOf(context)?.go(ShellNav.train)
+                      : start,
+                  icon: Icon(day.items.isEmpty && !running
+                      ? Icons.add
+                      : Icons.play_arrow),
+                  label: Text(day.items.isEmpty && !running
+                      ? 'Add exercise'
+                      : running
+                          ? 'Resume workout (${formatDuration(state.session!.elapsed)})'
+                          : 'Start workout'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: () {
+                  state.setNextDay(program.nextDay);
+                  ShellNav.maybeOf(context)?.go(ShellNav.train);
+                },
+                child: const Text('Open Train'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
