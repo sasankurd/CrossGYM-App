@@ -141,7 +141,7 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
               const Pill('CHANGE', icon: Icons.swap_horiz),
               IconButton(
-                tooltip: 'Share this program',
+                tooltip: tr(context, 'Share this program'),
                 onPressed: () => shareProgram(context, state.activeProgram),
                 icon: const Icon(Icons.ios_share, color: AppColors.gray300),
               ),
@@ -274,7 +274,7 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
             const SizedBox(width: 8),
             IconButton.outlined(
-              tooltip: 'Group exercises into an AMRAP or EMOM',
+              tooltip: tr(context, 'Group exercises into an AMRAP or EMOM'),
               onPressed: () async {
                 await showBlockBuilder(context, _day);
                 if (mounted) setState(() => _showExercises = true);
@@ -509,7 +509,7 @@ class _PlannedCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: planned.open ? 'Hide details' : 'Show details',
+                tooltip: tr(context, planned.open ? 'Hide details' : 'Show details'),
                 onPressed: () => state.toggleOpen(planned),
                 icon: Icon(
                   planned.open ? Icons.star : Icons.star_border,
@@ -517,7 +517,7 @@ class _PlannedCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Remove',
+                tooltip: tr(context, 'Remove'),
                 onPressed: () {
                   final index = state.planFor(day).indexOf(planned);
                   state.removeFromPlan(day, planned);
@@ -623,7 +623,7 @@ class _SetRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Remove set',
+            tooltip: tr(context, 'Remove set'),
             visualDensity: VisualDensity.compact,
             onPressed: planned.sets.length > 1
                 ? () => state.removeSet(planned, index)
@@ -750,19 +750,19 @@ class _DayHeader extends StatelessWidget {
                   child: const Text('Do this next'),
                 ),
               IconButton(
-                tooltip: 'Share this day',
+                tooltip: tr(context, 'Share this day'),
                 onPressed: () =>
                     sharePlanDay(context, state.activeProgram, day),
                 icon: const Icon(Icons.ios_share, color: AppColors.gray300),
               ),
               IconButton(
-                tooltip: 'Rename day',
+                tooltip: tr(context, 'Rename day'),
                 onPressed: () => _rename(context),
                 icon: const Icon(Icons.edit_outlined, color: AppColors.gray300),
               ),
               if (canDelete)
                 IconButton(
-                  tooltip: 'Delete day',
+                  tooltip: tr(context, 'Delete day'),
                   onPressed: () async {
                     if (day.items.isEmpty) {
                       state.removeDay(dayIndex);
@@ -799,7 +799,7 @@ class _DayHeader extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           PopupMenuButton<WorkoutType?>(
-            tooltip: 'Change type of session',
+            tooltip: tr(context, 'Change type of session'),
             onSelected: (t) => state.setDayType(dayIndex, t),
             itemBuilder: (_) => [
               CheckedPopupMenuItem<WorkoutType?>(

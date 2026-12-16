@@ -48,7 +48,7 @@ class _PainSheetState extends State<PainSheet> {
             Expanded(
                 child: Text('Pain and soreness', style: text.titleLarge)),
             IconButton(
-              tooltip: 'Close',
+              tooltip: tr(context, 'Close'),
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.close),
             ),

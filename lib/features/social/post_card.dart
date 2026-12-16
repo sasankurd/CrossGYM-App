@@ -53,7 +53,7 @@ class AttachmentCard extends StatelessWidget {
           if (onRemove != null)
             IconButton(
               onPressed: onRemove,
-              tooltip: 'Remove',
+              tooltip: tr(context, 'Remove'),
               icon: const Icon(Icons.close, size: 18, color: AppColors.gray400),
             ),
         ],
@@ -201,7 +201,7 @@ class _PostCardState extends State<PostCard> {
               const Spacer(),
               if (mine)
                 IconButton(
-                  tooltip: 'Delete post',
+                  tooltip: tr(context, 'Delete post'),
                   onPressed: () => state.deletePost(post),
                   icon: const Icon(
                     Icons.delete_outline,
@@ -240,7 +240,7 @@ class _PostCardState extends State<PostCard> {
                     ),
                     if (c.authorId == AppState.meId)
                       IconButton(
-                        tooltip: 'Delete comment',
+                        tooltip: tr(context, 'Delete comment'),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => state.deleteComment(c),
                         icon: const Icon(Icons.close,
@@ -256,14 +256,14 @@ class _PostCardState extends State<PostCard> {
                     controller: _controller,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
-                    decoration: const InputDecoration(
-                      hintText: 'Write a comment',
+                    decoration:  InputDecoration(
+                      hintText: tr(context, 'Write a comment'),
                       isDense: true,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Send comment',
+                  tooltip: tr(context, 'Send comment'),
                   onPressed: _send,
                   icon: const Icon(Icons.send_rounded, size: 20),
                 ),

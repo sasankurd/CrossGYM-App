@@ -221,7 +221,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           title: Text(day.name),
           actions: [
             IconButton(
-              tooltip: 'Pause workout',
+              tooltip: tr(context, 'Pause workout'),
               onPressed: () => setState(_pause),
               icon: const Icon(Icons.pause_circle_outline),
             ),
@@ -256,7 +256,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                                   style: text.titleMedium),
                             ),
                             IconButton.outlined(
-                              tooltip: 'Less rest',
+                              tooltip: tr(context, 'Less rest'),
                               onPressed: () =>
                                   state.setRestSeconds(rest - 15),
                               icon: const Icon(Icons.remove),
@@ -268,7 +268,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                                   style: mono(size: 16, weight: FontWeight.w700)),
                             ),
                             IconButton.outlined(
-                              tooltip: 'More rest',
+                              tooltip: tr(context, 'More rest'),
                               onPressed: () =>
                                   state.setRestSeconds(rest + 15),
                               icon: const Icon(Icons.add),
@@ -556,7 +556,7 @@ class _SessionSet extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: done ? 'Set ${index + 1} done' : 'Mark set ${index + 1} done',
+              tooltip: tr(context, done ? 'Set ${index + 1} done' : 'Mark set ${index + 1} done'),
               onPressed: onToggle,
               icon: Icon(
                 done ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -588,7 +588,7 @@ class _Step extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            tooltip: 'Less $label',
+            tooltip: tr(context, 'Less $label'),
             visualDensity: VisualDensity.compact,
             onPressed: onMinus,
             icon: const Icon(Icons.remove, size: 18),
@@ -602,7 +602,7 @@ class _Step extends StatelessWidget {
             ],
           ),
           IconButton(
-            tooltip: 'More $label',
+            tooltip: tr(context, 'More $label'),
             visualDensity: VisualDensity.compact,
             onPressed: onPlus,
             icon: const Icon(Icons.add, size: 18),

@@ -103,8 +103,8 @@ class _PostComposerState extends State<PostComposer> {
             controller: _controller,
             maxLines: 3,
             minLines: 2,
-            decoration: const InputDecoration(
-              hintText: 'Share a workout, a PR or a plan',
+            decoration:  InputDecoration(
+              hintText: tr(context, 'Share a workout, a PR or a plan'),
             ),
           ),
           if (_attachment != null) ...[
@@ -125,7 +125,7 @@ class _PostComposerState extends State<PostComposer> {
                       width: double.infinity, height: 180, fit: BoxFit.cover),
                 ),
                 IconButton.filled(
-                  tooltip: 'Remove photo',
+                  tooltip: tr(context, 'Remove photo'),
                   onPressed: () => setState(() => _image = null),
                   icon: const Icon(Icons.close, size: 18),
                 ),
@@ -142,7 +142,7 @@ class _PostComposerState extends State<PostComposer> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
               PopupMenuButton<Plan>(
-                tooltip: 'Attach a plan',
+                tooltip: tr(context, 'Attach a plan'),
                 enabled: plans.isNotEmpty,
                 onSelected: (p) => setState(() => _attachment = PostAttachment(
                       kind: AttachmentKind.plan,

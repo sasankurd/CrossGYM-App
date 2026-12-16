@@ -72,7 +72,7 @@ class _BlockBuilderState extends State<BlockBuilder> {
           Row(children: [
             Expanded(child: Text('Build a block', style: text.titleLarge)),
             IconButton(
-              tooltip: 'Close',
+              tooltip: tr(context, 'Close'),
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.close),
             ),
@@ -91,7 +91,7 @@ class _BlockBuilderState extends State<BlockBuilder> {
           Row(children: [
             const Expanded(child: Text('Length')),
             IconButton(
-              tooltip: 'Fewer minutes',
+              tooltip: tr(context, 'Fewer minutes'),
               onPressed:
                   _minutes <= 1 ? null : () => setState(() => _minutes--),
               icon: const Icon(Icons.remove_circle_outline),
@@ -99,7 +99,7 @@ class _BlockBuilderState extends State<BlockBuilder> {
             Text('$_minutes min',
                 style: mono(size: 14, weight: FontWeight.w700)),
             IconButton(
-              tooltip: 'More minutes',
+              tooltip: tr(context, 'More minutes'),
               onPressed:
                   _minutes >= 60 ? null : () => setState(() => _minutes++),
               icon: const Icon(Icons.add_circle_outline),
@@ -111,8 +111,8 @@ class _BlockBuilderState extends State<BlockBuilder> {
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'Search exercises',
+            decoration:  InputDecoration(
+              hintText: tr(context, 'Search exercises'),
               prefixIcon: Icon(Icons.search),
               isDense: true,
             ),
@@ -195,7 +195,7 @@ class _BlockBuilderState extends State<BlockBuilder> {
                         child: Text(e.name,
                             maxLines: 1, overflow: TextOverflow.ellipsis)),
                     IconButton(
-                      tooltip: 'Fewer reps for ${e.name}',
+                      tooltip: tr(context, 'Fewer reps for ${e.name}'),
                       visualDensity: VisualDensity.compact,
                       onPressed: (_reps[e.slug] ?? 10) <= 1
                           ? null
@@ -209,14 +209,14 @@ class _BlockBuilderState extends State<BlockBuilder> {
                           style: mono(size: 12)),
                     ),
                     IconButton(
-                      tooltip: 'More reps for ${e.name}',
+                      tooltip: tr(context, 'More reps for ${e.name}'),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => setState(
                           () => _reps[e.slug] = (_reps[e.slug] ?? 10) + 1),
                       icon: const Icon(Icons.add_circle_outline, size: 20),
                     ),
                     IconButton(
-                      tooltip: 'Remove ${e.name}',
+                      tooltip: tr(context, 'Remove ${e.name}'),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _toggle(e),
                       icon: const Icon(Icons.close, size: 18),

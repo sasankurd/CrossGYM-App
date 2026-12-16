@@ -60,7 +60,7 @@ class _MealPrepScreenState extends State<MealPrepScreen> {
                 Row(children: [
                   const Expanded(child: Text('Days to plan')),
                   IconButton(
-                    tooltip: 'Fewer days',
+                    tooltip: tr(context, 'Fewer days'),
                     onPressed:
                         _days <= 1 ? null : () => setState(() => _days--),
                     icon: const Icon(Icons.remove_circle_outline),
@@ -68,7 +68,7 @@ class _MealPrepScreenState extends State<MealPrepScreen> {
                   Text('$_days',
                       style: mono(size: 18, weight: FontWeight.w700)),
                   IconButton(
-                    tooltip: 'More days',
+                    tooltip: tr(context, 'More days'),
                     onPressed:
                         _days >= 7 ? null : () => setState(() => _days++),
                     icon: const Icon(Icons.add_circle_outline),
@@ -82,13 +82,13 @@ class _MealPrepScreenState extends State<MealPrepScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Lower calories',
+                    tooltip: tr(context, 'Lower calories'),
                     onPressed: () =>
                         setState(() => _customKcal = _target(state) - 100),
                     icon: const Icon(Icons.remove_circle_outline),
                   ),
                   IconButton(
-                    tooltip: 'Higher calories',
+                    tooltip: tr(context, 'Higher calories'),
                     onPressed: () =>
                         setState(() => _customKcal = _target(state) + 100),
                     icon: const Icon(Icons.add_circle_outline),

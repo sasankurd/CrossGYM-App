@@ -155,7 +155,7 @@ class _VoiceFoodSheetState extends State<VoiceFoodSheet> {
               Expanded(child: Text(widget.photo != null ? 'Add from photo' : 'Add by voice',
                       style: text.titleLarge)),
               IconButton(
-                tooltip: 'Close',
+                tooltip: tr(context, 'Close'),
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
               ),
@@ -195,13 +195,13 @@ class _VoiceFoodSheetState extends State<VoiceFoodSheet> {
                     _swapped.clear();
                   }),
                   decoration: InputDecoration(
-                    hintText: _listening ? 'Listening...' : 'What did you eat?',
+                    hintText: tr(context, _listening ? 'Listening...' : 'What did you eat?'),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: _listening ? 'Stop listening' : 'Speak',
+                tooltip: tr(context, _listening ? 'Stop listening' : 'Speak'),
                 onPressed: !_speech.supported
                     ? null
                     : () {
@@ -352,7 +352,7 @@ class _FoodRow extends StatelessWidget {
         ),
         Text('${m.kcal}', style: mono(size: 15)),
         IconButton(
-          tooltip: 'Remove ${food.name}',
+          tooltip: tr(context, 'Remove ${food.name}'),
           onPressed: onRemove,
           icon: const Icon(Icons.close, size: 18, color: AppColors.gray400),
         ),

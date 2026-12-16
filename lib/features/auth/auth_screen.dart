@@ -128,8 +128,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         ],
                         onSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Password',
-                          helperText: _signUp ? 'At least 8 characters' : null,
+                          labelText: tr(context, 'Password'),
+                          helperText: _signUp ? tr(context, 'At least 8 characters') : null,
                           suffixIcon: IconButton(
                             tooltip: _hidePassword
                                 ? 'Show password'

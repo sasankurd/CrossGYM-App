@@ -146,8 +146,8 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
             TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                hintText: 'Search foods',
+              decoration:  InputDecoration(
+                hintText: tr(context, 'Search foods'),
                 prefixIcon: Icon(Icons.search),
               ),
             ),
@@ -203,7 +203,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                               Text('${f.kcal.round()} cal/100 g',
                                   style: mono(size: 11)),
                               IconButton(
-                                tooltip: 'Add ${f.name}',
+                                tooltip: tr(context, 'Add ${f.name}'),
                                 onPressed: () => _pick(f),
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
@@ -480,7 +480,7 @@ class _PortionSheetState extends State<_PortionSheet> {
               _Mode.quantity => Row(
                   children: [
                     IconButton.outlined(
-                      tooltip: 'Less',
+                      tooltip: tr(context, 'Less'),
                       onPressed: _qty > 0.5
                           ? () => setState(() => _qty -= 0.5)
                           : null,
@@ -492,7 +492,7 @@ class _PortionSheetState extends State<_PortionSheet> {
                           style: text.titleMedium),
                     ),
                     IconButton.outlined(
-                      tooltip: 'More',
+                      tooltip: tr(context, 'More'),
                       onPressed: _qty < 50
                           ? () => setState(() => _qty += 0.5)
                           : null,

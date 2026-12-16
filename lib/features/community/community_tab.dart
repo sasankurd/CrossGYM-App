@@ -71,13 +71,13 @@ class _CommunityTabState extends State<CommunityTab> {
                   onChanged: (_) => setState(() {}),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search people and posts',
+                    hintText: tr(context, 'Search people and posts'),
                     prefixIcon: const Icon(Icons.search),
                     isDense: true,
                     suffixIcon: _search.text.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Clear search',
+                            tooltip: tr(context, 'Clear search'),
                             icon: const Icon(Icons.close),
                             onPressed: () => setState(_search.clear),
                           ),
@@ -85,7 +85,7 @@ class _CommunityTabState extends State<CommunityTab> {
                 ),
               ),
               IconButton(
-                tooltip: 'Messages',
+                tooltip: tr(context, 'Messages'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const MessagesScreen()),
@@ -93,7 +93,7 @@ class _CommunityTabState extends State<CommunityTab> {
                 icon: const MessageIcon(color: AppColors.text),
               ),
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: tr(context, 'More'),
                 icon: const Icon(Icons.more_vert, color: AppColors.text),
                 onSelected: (v) => _open(context, v),
                 itemBuilder: (context) => const [

@@ -83,7 +83,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Back',
+                tooltip: tr(context, 'Back'),
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back),
               ),
@@ -96,7 +96,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton(
-              tooltip: 'Previous day',
+              tooltip: tr(context, 'Previous day'),
               onPressed: () => _shift(-1),
               icon: const Icon(Icons.chevron_left),
             ),
@@ -106,7 +106,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                   textAlign: TextAlign.center, style: text.titleMedium),
             ),
             IconButton(
-              tooltip: 'Next day',
+              tooltip: tr(context, 'Next day'),
               onPressed: _isToday ? null : () => _shift(1),
               icon: const Icon(Icons.chevron_right),
             ),
@@ -127,13 +127,13 @@ class _NutritionScreenState extends State<NutritionScreen> {
           ),
           const SizedBox(width: 8),
           IconButton.outlined(
-            tooltip: 'Add by voice',
+            tooltip: tr(context, 'Add by voice'),
             onPressed: () => showVoiceFoodSheet(context, _day),
             icon: const Icon(Icons.mic_none),
           ),
           const SizedBox(width: 4),
           IconButton.outlined(
-            tooltip: 'Add from a photo',
+            tooltip: tr(context, 'Add from a photo'),
             onPressed: () => _snap(context),
             icon: const Icon(Icons.photo_camera_outlined),
           ),
@@ -254,7 +254,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                 ),
                 Text('${f.kcal}', style: mono(size: 15)),
                 IconButton(
-                  tooltip: 'Remove ${f.name}',
+                  tooltip: tr(context, 'Remove ${f.name}'),
                   onPressed: () => state.removeFood(f.id),
                   icon: const Icon(Icons.close,
                       size: 18, color: AppColors.gray400),

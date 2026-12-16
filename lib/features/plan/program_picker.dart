@@ -196,7 +196,7 @@ class _ProgramTile extends StatelessWidget {
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'More',
+            tooltip: tr(context, 'More'),
             icon: const Icon(Icons.more_vert, color: AppColors.gray300),
             onSelected: (value) async {
               if (value == 'rename') {

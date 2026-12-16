@@ -130,8 +130,8 @@ class _SellPlanScreenState extends State<SellPlanScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _price,
-              decoration: const InputDecoration(
-                labelText: 'Price (USD, 0 for free)',
+              decoration:  InputDecoration(
+                labelText: tr(context, 'Price (USD, 0 for free)'),
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),

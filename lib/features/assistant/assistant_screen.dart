@@ -212,19 +212,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: _ask,
                     decoration: InputDecoration(
-                      hintText: _listening ? 'Listening...' : 'Ask me something',
+                      hintText: tr(context, _listening ? 'Listening...' : 'Ask me something'),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 if (_speech.supported)
                   IconButton.outlined(
-                    tooltip: _listening ? 'Stop listening' : 'Speak',
+                    tooltip: tr(context, _listening ? 'Stop listening' : 'Speak'),
                     onPressed: _mic,
                     icon: Icon(_listening ? Icons.stop : Icons.mic_none),
                   ),
                 IconButton.filled(
-                  tooltip: 'Send',
+                  tooltip: tr(context, 'Send'),
                   onPressed: () => _ask(_input.text),
                   icon: const Icon(Icons.send, size: 18),
                 ),

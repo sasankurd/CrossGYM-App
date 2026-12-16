@@ -81,7 +81,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                       _sub = null;
                     }),
                     icon: const Icon(Icons.arrow_back),
-                    tooltip: 'Back',
+                    tooltip: tr(context, 'Back'),
                   ),
                 Expanded(
                   child: Text(
@@ -109,7 +109,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: tr(context, 'Clear search'),
                         icon: const Icon(Icons.close),
                         onPressed: () => setState(_search.clear),
                       ),

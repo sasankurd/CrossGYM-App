@@ -44,7 +44,7 @@ class DashboardScreen extends StatelessWidget {
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const AssistantScreen())),
-              tooltip: 'Assistant',
+              tooltip: tr(context, 'Assistant'),
               icon: const Icon(Icons.auto_awesome, size: 18),
             ),
           ],
@@ -478,7 +478,7 @@ class _NextWorkoutTile extends StatelessWidget {
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: 'Share next workout',
+                    tooltip: tr(context, 'Share next workout'),
                     visualDensity: VisualDensity.compact,
                     onPressed: () => sharePlanDay(context, program, day),
                     icon: const Icon(Icons.ios_share,

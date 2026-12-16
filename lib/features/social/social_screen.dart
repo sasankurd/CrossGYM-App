@@ -276,7 +276,7 @@ class MyProfileCard extends StatelessWidget {
                     top: 4,
                     right: 4,
                     child: IconButton.filledTonal(
-                      tooltip: 'Change cover photo',
+                      tooltip: tr(context, 'Change cover photo'),
                       onPressed: () => editCoverPhoto(context),
                       icon: const Icon(Icons.image_outlined, size: 20),
                     ),

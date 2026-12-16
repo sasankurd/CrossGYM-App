@@ -204,7 +204,7 @@ class WatchButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: watch,
       builder: (context, _) => IconButton(
-        tooltip: watch.isConnected ? 'Watch connected' : 'Connect a watch',
+        tooltip: tr(context, watch.isConnected ? 'Watch connected' : 'Connect a watch'),
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const WatchScreen()),
         ),

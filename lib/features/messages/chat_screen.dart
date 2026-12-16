@@ -91,7 +91,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   IconButton.filled(
                     onPressed: _send,
                     icon: const Icon(Icons.send),
-                    tooltip: 'Send',
+                    tooltip: tr(context, 'Send'),
                   ),
                 ],
               ),

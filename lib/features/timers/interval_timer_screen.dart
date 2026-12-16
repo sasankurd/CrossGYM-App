@@ -187,7 +187,7 @@ class _Stepper extends StatelessWidget {
     return Row(children: [
       Expanded(child: Text(label)),
       IconButton(
-        tooltip: 'Less $label',
+        tooltip: tr(context, 'Less $label'),
         onPressed: value - step < min ? null : () => onChanged(value - step),
         icon: const Icon(Icons.remove_circle_outline),
       ),
@@ -198,7 +198,7 @@ class _Stepper extends StatelessWidget {
             style: mono(size: 18, weight: FontWeight.w700)),
       ),
       IconButton(
-        tooltip: 'More $label',
+        tooltip: tr(context, 'More $label'),
         onPressed: value + step > max ? null : () => onChanged(value + step),
         icon: const Icon(Icons.add_circle_outline),
       ),
@@ -443,7 +443,7 @@ class _TimerRunScreenState extends State<TimerRunScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton.outlined(
-                      tooltip: 'Remove a round',
+                      tooltip: tr(context, 'Remove a round'),
                       onPressed:
                           _rounds == 0 ? null : () => setState(() => _rounds--),
                       icon: const Icon(Icons.remove),
@@ -459,7 +459,7 @@ class _TimerRunScreenState extends State<TimerRunScreen> {
                       ]),
                     ),
                     IconButton.filled(
-                      tooltip: 'Count a round',
+                      tooltip: tr(context, 'Count a round'),
                       iconSize: 32,
                       onPressed: () => setState(() => _rounds++),
                       icon: const Icon(Icons.add),
@@ -499,26 +499,26 @@ class _TimerRunScreenState extends State<TimerRunScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.outlined(
-                    tooltip: 'Skip to next',
+                    tooltip: tr(context, 'Skip to next'),
                     onPressed: _skip,
                     icon: const Icon(Icons.skip_next),
                   ),
                   const SizedBox(width: 4),
                   IconButton.outlined(
-                    tooltip: 'Restart',
+                    tooltip: tr(context, 'Restart'),
                     onPressed: _reset,
                     icon: const Icon(Icons.restart_alt),
                   ),
                   const SizedBox(width: 4),
                   if (_plan.countUp)
                     IconButton.filled(
-                      tooltip: 'Finish',
+                      tooltip: tr(context, 'Finish'),
                       onPressed: _finishEarly,
                       icon: const Icon(Icons.flag),
                     )
                   else
                     IconButton.outlined(
-                      tooltip: 'End now',
+                      tooltip: tr(context, 'End now'),
                       onPressed: _finishEarly,
                       icon: const Icon(Icons.stop),
                     ),

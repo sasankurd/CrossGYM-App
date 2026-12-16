@@ -245,7 +245,7 @@ class _ViewSwitch extends StatelessWidget {
       children: [
         for (final v in PlanView.values)
           IconButton(
-            tooltip: '${v.label} view',
+            tooltip: tr(context, '${v.label} view'),
             isSelected: v == view,
             onPressed: () => onChanged(v),
             icon: Icon(v.icon,
