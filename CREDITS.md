@@ -42,3 +42,13 @@ MIT License: permission is granted, free of charge, to use, copy, modify,
 merge, publish, distribute, sublicense and sell copies of the software, provided
 the copyright notice and this permission notice are included in all copies. The
 software is provided "as is", without warranty of any kind.
+
+## Exercise library (photos and names)
+
+About 860 extra exercises come from
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas
+(Unlicense, public domain), which builds on
+[wrkout/exercises.json](https://github.com/wrkout/exercises.json). Their photos
+are loaded online from the jsDelivr CDN and are not stored in this repository.
+The project page does not say where the photos originally came from, so check
+this before you sell the app, or replace them with your own photos.

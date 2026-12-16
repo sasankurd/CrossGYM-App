@@ -1,3 +1,4 @@
+import 'exercise_library.dart';
 import 'models.dart';
 
 /// Every slug here must exist as `assets/art/<slug>.txt`
@@ -133,20 +134,22 @@ const List<Exercise> kExercises = [
   Exercise('skierg', WorkoutType.crossfit, 'Metcon'),
 ];
 
+/// The drawn exercises first, then the photo library.
+final List<Exercise> kAllExercises = [...kExercises, ...kLibraryExercises];
+
+final Map<String, Exercise> _bySlug = {
+  for (final e in kAllExercises) e.slug: e,
+};
+
 List<Exercise> exercisesFor(WorkoutType type) =>
-    kExercises.where((e) => e.type == type).toList();
+    kAllExercises.where((e) => e.type == type).toList();
 
 List<String> subCategoriesFor(WorkoutType type) {
   final subs = <String>[];
-  for (final e in kExercises) {
+  for (final e in kAllExercises) {
     if (e.type == type && !subs.contains(e.sub)) subs.add(e.sub);
   }
   return subs;
 }
 
-Exercise? exerciseBySlug(String slug) {
-  for (final e in kExercises) {
-    if (e.slug == slug) return e;
-  }
-  return null;
-}
+Exercise? exerciseBySlug(String slug) => _bySlug[slug];

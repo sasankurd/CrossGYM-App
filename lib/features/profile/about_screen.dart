@@ -31,6 +31,14 @@ class AboutScreen extends StatelessWidget {
             'CREDITS.md for details.',
           ),
           const SizedBox(height: 16),
+          Text('Exercise library', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          const Text(
+            'About 860 more exercises, with photos, come from the '
+            'free-exercise-db project by yuhonas (public domain), loaded '
+            'online. See CREDITS.md for details.',
+          ),
+          const SizedBox(height: 16),
           Text('Body diagram', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           const Text(

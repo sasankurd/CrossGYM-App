@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
+
+import '../data/exercise_catalog.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_drawing/path_drawing.dart';
 
@@ -35,7 +37,7 @@ class _ExerciseArtState extends State<ExerciseArt>
       vsync: this,
       duration: const Duration(milliseconds: 1600),
     );
-    _frames = _load(widget.slug);
+    _frames = _framesFor(widget.slug);
     if (widget.animate) _controller.repeat();
   }
 
@@ -43,7 +45,7 @@ class _ExerciseArtState extends State<ExerciseArt>
   void didUpdateWidget(covariant ExerciseArt oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.slug != widget.slug) {
-      _frames = _load(widget.slug);
+      _frames = _framesFor(widget.slug);
     }
     if (widget.animate && !_controller.isAnimating) {
       _controller.repeat();
@@ -58,6 +60,12 @@ class _ExerciseArtState extends State<ExerciseArt>
     super.dispose();
   }
 
+  /// Library exercises have photos online instead of a drawing.
+  static Future<List<Path>> _framesFor(String slug) =>
+      exerciseBySlug(slug)?.photo != null
+          ? Future.value(const <Path>[])
+          : _load(slug);
+
   static Future<List<Path>> _load(String slug) async {
     final raw = await rootBundle.loadString('assets/art/$slug.txt');
     final lines = raw.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty);
@@ -70,6 +78,41 @@ class _ExerciseArtState extends State<ExerciseArt>
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurface;
+    final ex = exerciseBySlug(widget.slug);
+    if (ex?.photo != null) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: ColoredBox(
+            color: const Color(0xFFFFFFFF),
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final i = widget.animate && _controller.value >= 0.5 ? 1 : 0;
+                return Image.network(
+                  ex!.photoUrl(i)!,
+                  fit: BoxFit.cover,
+                  cacheWidth: (widget.size * 2).round(),
+                  semanticLabel: ex.name,
+                  errorBuilder: (_, __, ___) => Icon(Icons.fitness_center,
+                      color: const Color(0xFF8A95A5), size: widget.size * 0.4),
+                  loadingBuilder: (_, child, progress) => progress == null
+                      ? child
+                      : const Center(
+                          child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2)),
+                        ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       width: widget.size,
       height: widget.size,

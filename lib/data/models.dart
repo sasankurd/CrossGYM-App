@@ -18,13 +18,34 @@ enum WorkoutType {
 /// One exercise. [slug] is also the file name of its drawing in assets/art.
 /// [sub] is the sub-category shown as a pill in the exercise picker.
 class Exercise {
-  const Exercise(this.slug, this.type, this.sub);
+  const Exercise(
+    this.slug,
+    this.type,
+    this.sub, {
+    this.label,
+    this.photo,
+    this.equipment,
+    this.muscle,
+  });
 
   final String slug;
   final WorkoutType type;
   final String sub;
 
-  String get name => slug
+  /// Display name for library exercises (the others derive it from [slug]).
+  final String? label;
+
+  /// Folder name of the photos online, for library exercises with no drawing.
+  final String? photo;
+  final String? equipment;
+  final String? muscle;
+
+  /// Address of photo [i] (0 = start, 1 = end position), or null.
+  String? photoUrl(int i) => photo == null
+      ? null
+      : 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/$photo/$i.jpg';
+
+  String get name => label ?? slug
       .split('-')
       .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
       .join(' ');

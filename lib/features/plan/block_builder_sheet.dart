@@ -57,7 +57,7 @@ class _BlockBuilderState extends State<BlockBuilder> {
     final text = Theme.of(context).textTheme;
     final q = _search.text.trim().toLowerCase();
     final items = [
-      for (final e in (_type == null ? kExercises : exercisesFor(_type!)))
+      for (final e in (_type == null ? kAllExercises : exercisesFor(_type!)))
         if (q.isEmpty ||
             e.name.toLowerCase().contains(q) ||
             e.sub.toLowerCase().contains(q))

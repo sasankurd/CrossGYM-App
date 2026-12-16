@@ -204,8 +204,10 @@ class _ExercisePickerState extends State<_ExercisePicker> {
   Widget _results(WorkoutType? type) {
     final q = _search.text.trim().toLowerCase();
     final items = [
-      for (final e in (type == null ? kExercises : exercisesFor(type)))
+      for (final e in (type == null ? kAllExercises : exercisesFor(type)))
         if (e.name.toLowerCase().contains(q) ||
+            (e.equipment ?? '').toLowerCase().contains(q) ||
+            (e.muscle ?? '').toLowerCase().contains(q) ||
             e.sub.toLowerCase().contains(q) ||
             e.type.label.toLowerCase().contains(q))
           e,
