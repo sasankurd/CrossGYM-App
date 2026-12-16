@@ -1,9 +1,11 @@
 import 'package:crossgym/data/exercise_catalog.dart';
 import 'package:crossgym/data/exercise_library.dart';
 import 'package:crossgym/data/models.dart';
+import 'package:crossgym/data/exercise_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('library adds hundreds of exercises with unique ids', () {
     expect(kLibraryExercises.length, greaterThan(800));
     final slugs = kAllExercises.map((e) => e.slug).toSet();
@@ -28,5 +30,14 @@ void main() {
     for (final t in WorkoutType.values) {
       expect(exercisesFor(t), isNotEmpty, reason: t.name);
     }
+  });
+
+  test('library exercises have written steps; drawn ones do not', () async {
+    for (final e in kLibraryExercises.take(40)) {
+      final info = await loadExerciseInfo(e.slug);
+      expect(info, isNotNull, reason: e.slug);
+      expect(info!.steps, isNotEmpty, reason: e.slug);
+    }
+    expect(await loadExerciseInfo('squat'), isNull);
   });
 }

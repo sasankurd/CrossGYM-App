@@ -6,6 +6,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/exercise_catalog.dart';
 import '../../data/models.dart';
+import 'exercise_info_sheet.dart';
 
 /// Three-step picker: discipline, then sub-category, then a photo grid.
 Future<void> showExercisePicker(
@@ -43,6 +44,27 @@ class _ExercisePicker extends StatefulWidget {
 class _ExercisePickerState extends State<_ExercisePicker> {
   WorkoutType? _type;
   String? _sub; // null means "All"
+  String? _equip; // null means any equipment
+  static const _equipment = [
+    'Bodyweight',
+    'Barbell',
+    'Dumbbell',
+    'Cable',
+    'Machine',
+    'Kettlebell',
+    'Bands',
+    'Other',
+  ];
+
+  /// Whether [e] passes the equipment filter. "Other" is everything that is
+  /// not one of the named kinds, including the drawn exercises.
+  bool _passesEquipment(Exercise e) {
+    final want = _equip;
+    if (want == null) return true;
+    final have = e.equipment;
+    if (want == 'Other') return have == null || !_equipment.contains(have);
+    return have == want;
+  }
   final _search = TextEditingController();
 
   @override
@@ -123,7 +145,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             else ...[
               _subPills(type),
               const SizedBox(height: 12),
-              Expanded(child: _grid(exercisesFor(type).where((e) => _sub == null || e.sub == _sub).toList())),
+              Expanded(child: _grid(exercisesFor(type).where((e) => (_sub == null || e.sub == _sub) && _passesEquipment(e)).toList())),
             ],
           ],
         ),
@@ -164,6 +186,40 @@ class _ExercisePickerState extends State<_ExercisePicker> {
 
   Widget _subPills(WorkoutType type) {
     final subs = subCategoriesFor(type);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _pill('All', _sub == null, () => setState(() => _sub = null)),
+              for (final s in subs)
+                _pill(s, _sub == s, () => setState(() => _sub = s)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        _equipmentPills(),
+      ],
+    );
+  }
+
+  Widget _equipmentPills() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _pill('Any equipment', _equip == null,
+              () => setState(() => _equip = null)),
+          for (final q in _equipment)
+            _pill(q, _equip == q, () => setState(() => _equip = q)),
+        ],
+      ),
+    );
+  }
+
+  Widget _pill(String label, bool selected, VoidCallback onTap) {
     final primary = Theme.of(context).colorScheme.primary;
     Widget pill(String label, bool selected, VoidCallback onTap) => Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -189,15 +245,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             ),
           ),
         );
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          pill('All', _sub == null, () => setState(() => _sub = null)),
-          for (final s in subs) pill(s, _sub == s, () => setState(() => _sub = s)),
-        ],
-      ),
-    );
+    return pill(label, selected, onTap);
   }
 
   /// Exercises matching the search, in the open discipline or in all.
@@ -205,11 +253,12 @@ class _ExercisePickerState extends State<_ExercisePicker> {
     final q = _search.text.trim().toLowerCase();
     final items = [
       for (final e in (type == null ? kAllExercises : exercisesFor(type)))
-        if (e.name.toLowerCase().contains(q) ||
+        if (_passesEquipment(e) &&
+            (e.name.toLowerCase().contains(q) ||
             (e.equipment ?? '').toLowerCase().contains(q) ||
             (e.muscle ?? '').toLowerCase().contains(q) ||
             e.sub.toLowerCase().contains(q) ||
-            e.type.label.toLowerCase().contains(q))
+            e.type.label.toLowerCase().contains(q)))
           e,
     ];
     if (items.isEmpty) {
@@ -222,6 +271,12 @@ class _ExercisePickerState extends State<_ExercisePicker> {
   }
 
   Widget _grid(List<Exercise> items) {
+    if (items.isEmpty) {
+      return const Center(
+        child: Text('No exercise fits these filters.',
+            style: TextStyle(color: AppColors.gray400)),
+      );
+    }
     return GridView.builder(
       padding: const EdgeInsets.only(bottom: 16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -240,13 +295,32 @@ class _ExercisePickerState extends State<_ExercisePicker> {
           child: Column(
             children: [
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.glassFill,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(child: ExerciseArt(slug: e.slug, size: 76)),
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.glassFill,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child:
+                          Center(child: ExerciseArt(slug: e.slug, size: 76)),
+                    ),
+                    PositionedDirectional(
+                      top: 0,
+                      end: 0,
+                      child: IconButton(
+                        tooltip: tr(context, 'How to do it'),
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 18,
+                        onPressed: () => showExerciseInfo(context, e,
+                            onAdd: () => widget.onPick(e)),
+                        icon: const Icon(Icons.info_outline,
+                            color: AppColors.gray300),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 6),
