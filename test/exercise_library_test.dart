@@ -1,4 +1,5 @@
 import 'package:crossgym/data/exercise_catalog.dart';
+import 'package:crossgym/data/exercise_library.dart';
 import 'package:crossgym/data/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
