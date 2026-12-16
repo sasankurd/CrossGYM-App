@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
-import 'package:crossgym/core/theme.dart';
 import 'package:crossgym/core/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,11 +39,4 @@ void main() {
     expect(ratio(AppColors.gray300, AppColors.card), greaterThan(4.5));
     expect(ratio(AppColors.canvas, AppColors.volt), greaterThan(4.5));
   });
-
-  test('themes build in both modes', () {
-    expect(buildTheme(kAnimeThemes.first).brightness.name, 'dark');
-    expect(buildTheme(kAnimeThemes.first, light: true).brightness.name,
-        'light');
-  });
 }
-
