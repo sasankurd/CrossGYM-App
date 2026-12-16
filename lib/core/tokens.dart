@@ -1,3 +1,5 @@
+import 'dart:ui' show ColorSpace;
+
 import 'package:flutter/material.dart' hide Text;
 
 /// Fixed colors of the "CrossGym OS" look: a near-black void, flat dark
