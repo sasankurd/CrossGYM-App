@@ -55,20 +55,6 @@ class DashboardScreen extends StatelessWidget {
         const TodayWorkoutCard(),
         const SizedBox(height: 12),
         NeoCard(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const AssistantScreen())),
-          child: Row(children: [
-            const Icon(Icons.auto_awesome, color: AppColors.volt),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text('Ask your assistant: calories, training, progress '
-                  'or tell it what you ate'),
-            ),
-            const Icon(Icons.chevron_right, color: AppColors.gray400),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        NeoCard(
           accent: true,
           child: Row(
             children: [
@@ -107,22 +93,6 @@ class DashboardScreen extends StatelessWidget {
         ),
         const LiveHeartCard(),
         const SizedBox(height: 16),
-        const SectionLabel('Quick launch session'),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            const Expanded(flex: 3, child: _NextWorkoutTile()),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: _LaunchTile(
-                type: WorkoutType.running,
-                title: 'Run',
-                done: state.workoutsOf(WorkoutType.running),
-              ),
-            ),
-          ],
-        ),
         if (state.profile != null) ...[
           const SizedBox(height: 16),
           const CalorieCard(),
@@ -285,9 +255,10 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 20),
         const RecordsSection(),
         const SizedBox(height: 20),
-        const SectionLabel('More sessions'),
+        const SectionLabel('Other sessions'),
         const SizedBox(height: 10),
         for (final type in const [
+          WorkoutType.running,
           WorkoutType.crossfit,
           WorkoutType.pilates,
           WorkoutType.recovery,
@@ -385,137 +356,6 @@ class _TypeTile extends StatelessWidget {
 }
 
 /// Large tile that opens a workout type, in the CrossGym OS launcher style.
-class _LaunchTile extends StatelessWidget {
-  const _LaunchTile({
-    required this.type,
-    required this.title,
-    required this.done,
-  });
-
-  final WorkoutType type;
-  final String title;
-  final int done;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = typeColor(context, type);
-    return Material(
-      color: AppColors.container,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: color.withValues(alpha: 0.35)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-              builder: (_) => WorkoutTypeScreen(type: type)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(type.icon, color: color, size: 22),
-              ),
-              const SizedBox(height: 12),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text(
-                '$done logged',
-                style: const TextStyle(fontSize: 12, color: AppColors.gray300),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Opens the Train tab on the next day of the active plan.
-class _NextWorkoutTile extends StatelessWidget {
-  const _NextWorkoutTile();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final program = state.activeProgram;
-    final day = program.upNext;
-    final type = day.effectiveType;
-    final color = typeColor(context, type);
-    final text = Theme.of(context).textTheme;
-    return Material(
-      color: AppColors.container,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: color.withValues(alpha: 0.55)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          state.setNextDay(program.nextDay);
-          ShellNav.maybeOf(context)?.go(ShellNav.train);
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(type.icon, color: color, size: 22),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: tr(context, 'Share next workout'),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => sharePlanDay(context, program, day),
-                    icon: const Icon(Icons.ios_share,
-                        size: 20, color: AppColors.gray300),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(day.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium),
-              const SizedBox(height: 2),
-              Text(
-                day.items.isEmpty
-                    ? '${program.name} - add exercises'
-                    : '${program.name} - ${day.items.length} exercises',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.gray300),
-              ),
-              const SizedBox(height: 8),
-              Text('Next workout - ${type.label}',
-                  style: TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w700, color: color)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The next workout of the active plan, large and first on the Hub.
 class TodayWorkoutCard extends StatelessWidget {
   const TodayWorkoutCard({super.key});

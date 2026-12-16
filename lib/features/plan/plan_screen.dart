@@ -149,58 +149,28 @@ class _PlanScreenState extends State<PlanScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        NeoCard(
-          radius: 20,
-          padding: const EdgeInsets.all(16),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => WodGeneratorScreen(initialDay: _day))),
-          child: Row(
-            children: [
-              const Icon(Icons.bolt, color: AppColors.amber),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('WOD generator', style: text.titleMedium),
-                    Text(
-                      'Pick your equipment and a format (AMRAP, EMOM and more) '
-                      'and get a CrossFit workout.',
-                      style: text.bodySmall?.copyWith(color: AppColors.gray400),
-                    ),
-                  ],
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: _ToolTile(
+                icon: Icons.bolt,
+                color: AppColors.amber,
+                title: 'WOD generator',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => WodGeneratorScreen(initialDay: _day))),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.gray400),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        NeoCard(
-          radius: 20,
-          padding: const EdgeInsets.all(16),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const IntervalTimerScreen())),
-          child: Row(
-            children: [
-              const Icon(Icons.timer_outlined, color: AppColors.cyan),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Workout timers', style: text.titleMedium),
-                    Text(
-                      'AMRAP, EMOM, Tabata, intervals and For time, with beeps '
-                      'and voice.',
-                      style: text.bodySmall?.copyWith(color: AppColors.gray400),
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _ToolTile(
+                icon: Icons.timer_outlined,
+                color: AppColors.cyan,
+                title: 'Workout timers',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const IntervalTimerScreen())),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.gray400),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         _LastWeekCard(logs: state.lastWeekLogs),
@@ -885,6 +855,41 @@ class _LastWeekCard extends StatelessWidget {
               Text('and ${logs.length - 4} more',
                   style: text.bodySmall?.copyWith(color: AppColors.gray400)),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A compact shortcut to a training tool.
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return NeoCard(
+      radius: 16,
+      padding: const EdgeInsets.all(14),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(title,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.titleSmall),
+          ),
         ],
       ),
     );

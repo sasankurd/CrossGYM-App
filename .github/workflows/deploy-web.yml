@@ -30,6 +30,12 @@ jobs:
       - name: Remove generated sample test
         run: rm -f test/widget_test.dart
 
+      # Give the page a proper name, description and colors.
+      - name: Brand the web page
+        run: |
+          sed -i 's|<title>crossgym</title>|<title>CrossGYM</title>|; s|content="A new Flutter project."|content="Gym, running, CrossFit and recovery in one app: train, eat, track and share."|; s|apple-mobile-web-app-title" content="crossgym"|apple-mobile-web-app-title" content="CrossGYM"|' web/index.html
+          sed -i 's|"name": "crossgym"|"name": "CrossGYM"|; s|"short_name": "crossgym"|"short_name": "CrossGYM"|; s|"description": "A new Flutter project."|"description": "Gym, running, CrossFit and recovery in one app."|; s|"background_color": "#[0-9A-Fa-f]*"|"background_color": "#06080D"|; s|"theme_color": "#[0-9A-Fa-f]*"|"theme_color": "#06080D"|' web/manifest.json
+
       - run: flutter pub get
 
       - name: Check exercise drawings
