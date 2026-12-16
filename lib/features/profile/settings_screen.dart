@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:crossgym/core/i18n.dart';
 
 import 'photo_picker.dart';
 
+import '../../core/language_picker.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
@@ -69,6 +71,10 @@ class SettingsScreen extends StatelessWidget {
                   style: text.bodySmall?.copyWith(color: AppColors.gray400),
                 ),
               ],
+              const SizedBox(height: 20),
+              const SectionLabel('Language'),
+              const SizedBox(height: 8),
+              const NeoCard(child: LanguagePicker()),
               const SizedBox(height: 20),
               const SectionLabel('Color theme'),
               const SizedBox(height: 8),

@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:crossgym/core/i18n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/tokens.dart';
@@ -26,12 +27,24 @@ class AppState extends ChangeNotifier {
   AppState({SharedPreferences? prefs, HeartRateSource? heartRate})
       : _prefs = prefs,
         watch = WatchLink(source: heartRate) {
+    lang = AppLang.fromCode(_prefs?.getString('lang'));
     _loadAccounts();
     _seed();
     _restoreSession();
   }
 
   static const String meId = 'me';
+
+  /// The language the app is shown in. English until the person picks another.
+  late AppLang lang;
+
+  /// Changes the language and remembers it on this device.
+  void setLang(AppLang value) {
+    if (value == lang) return;
+    lang = value;
+    _prefs?.setString('lang', value.code);
+    notifyListeners();
+  }
 
   final SharedPreferences? _prefs;
 

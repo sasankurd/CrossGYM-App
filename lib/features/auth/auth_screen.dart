@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:crossgym/core/i18n.dart';
 
+import '../../core/language_picker.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
@@ -80,6 +82,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     : 'Sign in to pick up your training and food log.',
                 style: text.bodyMedium?.copyWith(color: AppColors.gray300),
               ),
+              const SizedBox(height: 16),
+              const SectionLabel('Language'),
+              const SizedBox(height: 8),
+              const LanguagePicker(),
               const SizedBox(height: 20),
               SubTabs(
                 labels: const ['Sign up', 'Sign in'],

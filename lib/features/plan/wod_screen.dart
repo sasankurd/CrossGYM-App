@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:crossgym/core/i18n.dart';
 
 import '../../data/interval_timer.dart';
 import '../timers/interval_timer_screen.dart';

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:crossgym/core/i18n.dart';
 
 import '../../core/tokens.dart';
 import '../../data/app_state.dart';

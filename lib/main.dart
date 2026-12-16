@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:crossgym/core/i18n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme.dart';
@@ -53,15 +55,24 @@ class _CrossGymAppState extends State<CrossGymApp> {
         listenable: _state,
         builder: (context, _) {
           final theme = buildTheme(_state.theme);
-          return MaterialApp(
+          final lang = _state.lang;
+          return LangScope(
+            lang: lang,
+            child: MaterialApp(
             title: 'CrossGYM',
+            locale: lang.locale,
+            supportedLocales: [for (final l in AppLang.values) l.locale],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             debugShowCheckedModeBanner: false,
             theme: theme,
             darkTheme: theme,
             themeMode: ThemeMode.dark,
-            builder: (context, child) =>
-                AmbientBackground(child: child ?? const SizedBox.shrink()),
+            builder: (context, child) => Directionality(
+              textDirection: lang.rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: AmbientBackground(child: child ?? const SizedBox.shrink()),
+            ),
             home: const AuthGate(),
+            ),
           );
         },
       ),
