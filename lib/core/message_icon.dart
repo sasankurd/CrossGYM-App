@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
 
 /// A thin-line message glyph: a chamfered speech bubble with two text lines,
 /// the shorter one in the accent color.

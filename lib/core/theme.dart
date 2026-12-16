@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';

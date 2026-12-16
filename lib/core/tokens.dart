@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
 
 /// Fixed colors of the "CrossGym OS" look: a near-black void, flat dark
 /// cards with a faint white edge, and four signal colors. The accent pair

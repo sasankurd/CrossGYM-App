@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_drawing/path_drawing.dart';
 

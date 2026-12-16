@@ -2,7 +2,6 @@
 library;
 
 import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
 
 enum RankTier {
   rookie('Rookie', 0, Color(0xFF8A95A5), Icons.directions_walk),
