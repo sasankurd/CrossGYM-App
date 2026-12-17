@@ -172,6 +172,9 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        const SafetyNote('Warm up first and scale to your level. Stop if you '
+            'feel pain, dizziness or unwell.'),
         const SizedBox(height: 16),
         _LastWeekCard(logs: state.lastWeekLogs),
         const SizedBox(height: 16),

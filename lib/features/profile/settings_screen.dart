@@ -5,6 +5,7 @@ import 'photo_picker.dart';
 
 import '../../core/language_picker.dart';
 import '../../core/tokens.dart';
+import 'safety_screen.dart';
 import '../../core/widgets.dart';
 import '../../data/app_state.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -139,6 +140,13 @@ class SettingsScreen extends StatelessWidget {
                         builder: (_) => const OnboardingScreen(edit: true)),
                   ),
                 ),
+              const SizedBox(height: 8),
+              _Tile(
+                icon: Icons.health_and_safety_outlined,
+                title: 'Health and safety',
+                subtitle: 'What the app can and cannot do for your health.',
+                onTap: () => openSafetyNotice(context),
+              ),
               const SizedBox(height: 8),
               _Tile(
                 icon: Icons.info_outline,

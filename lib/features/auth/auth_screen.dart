@@ -4,6 +4,7 @@ import 'package:crossgym/core/i18n.dart';
 import '../../core/language_picker.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../profile/safety_screen.dart';
 import '../../data/app_state.dart';
 
 /// Sign in and sign up in one screen.
@@ -212,6 +213,18 @@ class _AuthScreenState extends State<AuthScreen> {
                 label: const Text('Continue as guest'),
               ),
               const SizedBox(height: 16),
+              const SafetyNote(
+                  'CrossGYM gives general fitness guidance, not medical '
+                  'advice. By continuing you confirm you have read the '
+                  'health and safety notice.'),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => openSafetyNotice(context),
+                  child: const Text('Read the health and safety notice'),
+                ),
+              ),
+              const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

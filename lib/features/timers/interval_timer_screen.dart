@@ -51,6 +51,9 @@ class _IntervalTimerScreenState extends State<IntervalTimerScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const SafetyNote('Warm up first and scale to your level. Stop if you '
+              'feel pain, dizziness or unwell.'),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,

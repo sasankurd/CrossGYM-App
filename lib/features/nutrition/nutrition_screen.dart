@@ -166,6 +166,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
         WeekCalorieChart(day: _day),
         const SizedBox(height: 12),
         MacroDonut(day: _day),
+        const SizedBox(height: 10),
+        const SafetyNote('Calories and macros are estimates, not medical '
+            'advice.'),
         const SizedBox(height: 16),
         if (foods.isEmpty)
           NeoCard(

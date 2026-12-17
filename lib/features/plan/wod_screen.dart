@@ -53,6 +53,9 @@ class _WodGeneratorScreenState extends State<WodGeneratorScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+          const SafetyNote('Warm up first and scale to your level. Stop if you '
+              'feel pain, dizziness or unwell.'),
+          const SizedBox(height: 14),
               const SectionLabel('Format'),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [

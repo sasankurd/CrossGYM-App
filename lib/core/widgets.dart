@@ -548,3 +548,34 @@ class BrandMark extends StatelessWidget {
     );
   }
 }
+
+/// A small, quiet reminder shown near training or food numbers.
+class SafetyNote extends StatelessWidget {
+  const SafetyNote(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsetsDirectional.only(top: 2),
+          child: Icon(Icons.health_and_safety_outlined,
+              size: 16, color: AppColors.gray400),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            message,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.gray400, height: 1.35),
+          ),
+        ),
+      ],
+    );
+  }
+}
