@@ -30,6 +30,24 @@ jobs:
           f=android/app/src/main/AndroidManifest.xml
           sed -i 's|android:label="crossgym"|android:label="CrossGYM"|' "$f"
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$f"
+      # Some plugins are built against an older Android version than a library
+      # they use needs, so raise it for every plugin.
+      - name: Raise plugin compile version
+        run: |
+          cat > /tmp/raise.kts <<'EOF2'
+          subprojects {
+              afterEvaluate {
+                  val ext = extensions.findByName("android")
+                  if (ext != null) {
+                      ext.javaClass.methods
+                          .first { it.name == "compileSdkVersion" && it.parameterTypes.size == 1 && it.parameterTypes[0] == Int::class.javaPrimitiveType }
+                          .invoke(ext, 36)
+                  }
+              }
+          }
+          EOF2
+          cat android/build.gradle.kts >> /tmp/raise.kts
+          cp /tmp/raise.kts android/build.gradle.kts
       - run: flutter pub get
       - name: Build APK
         run: flutter build apk --release
