@@ -34,6 +34,7 @@ jobs:
       - name: Brand the web page
         run: |
           sed -i 's|<title>crossgym</title>|<title>CrossGYM</title>|; s|content="A new Flutter project."|content="Gym, running, CrossFit and recovery in one app: train, eat, track and share."|; s|apple-mobile-web-app-title" content="crossgym"|apple-mobile-web-app-title" content="CrossGYM"|' web/index.html
+          sed -i 's|content="width=device-width, initial-scale=1.0"|content="width=device-width, initial-scale=1.0, viewport-fit=cover"|; s|</head>|  <meta name="theme-color" content="#06080D">\n  <style>html,body{background:#06080D;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}</style>\n</head>|' web/index.html
           sed -i 's|"name": "crossgym"|"name": "CrossGYM"|; s|"short_name": "crossgym"|"short_name": "CrossGYM"|; s|"description": "A new Flutter project."|"description": "Gym, running, CrossFit and recovery in one app."|; s|"background_color": "#[0-9A-Fa-f]*"|"background_color": "#06080D"|; s|"theme_color": "#[0-9A-Fa-f]*"|"theme_color": "#06080D"|' web/manifest.json
 
       - run: flutter pub get

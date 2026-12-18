@@ -1,0 +1,54 @@
+name: Build Android and iOS (test builds)
+
+# Run by hand from the Actions tab. It checks the app compiles for phones and
+# makes an Android file (APK) you can install for testing. Nothing is
+# published to any store.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create Android platform files
+        run: flutter create . --platforms android --project-name crossgym --org com.crossgym
+      - run: rm -f test/widget_test.dart
+      - name: Name the app and allow internet
+        run: |
+          f=android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="crossgym"|android:label="CrossGYM"|' "$f"
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$f"
+      - run: flutter pub get
+      - name: Build APK
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crossgym-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create iOS platform files
+        run: flutter create . --platforms ios --project-name crossgym --org com.crossgym
+      - run: rm -f test/widget_test.dart
+      - run: flutter pub get
+      - name: Build iOS without signing (compile check only)
+        run: flutter build ios --release --no-codesign
