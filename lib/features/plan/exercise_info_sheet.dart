@@ -6,6 +6,8 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/exercise_info.dart';
 import '../../data/models.dart';
+import '../../data/muscle_map.dart';
+import 'muscle_diagram.dart';
 
 /// Shows how to do an exercise: pictures, muscles, equipment and the steps.
 Future<void> showExerciseInfo(BuildContext context, Exercise e,
@@ -100,6 +102,12 @@ class _ExerciseInfoBody extends StatelessWidget {
                 Text('Also works: ${info.secondary.join(', ')}',
                     style: text.bodySmall?.copyWith(color: AppColors.gray300)),
               ],
+              const SizedBox(height: 18),
+              const SectionLabel('Muscles worked'),
+              const SizedBox(height: 10),
+              MuscleDiagram(
+                highlight: highlightFor(e, helpers: info?.secondary ?? const []),
+              ),
               const SizedBox(height: 18),
               const SectionLabel('How to do it'),
               const SizedBox(height: 8),
