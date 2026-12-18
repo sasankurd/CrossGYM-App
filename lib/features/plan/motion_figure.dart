@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart' hide Text;
-import 'package:crossgym/core/i18n.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/tokens.dart';
 import '../../data/models.dart';
