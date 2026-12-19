@@ -74,24 +74,11 @@ class _ExerciseInfoBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              if (e.photo != null)
-                Row(
-                  children: [
-                    for (var i = 0; i < 2; i++) ...[
-                      if (i == 1) const SizedBox(width: 10),
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          child: LayoutBuilder(
-                            builder: (context, c) => _Photo(e, i, c.maxWidth),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                )
-              else
-                Center(child: ExerciseArt(slug: e.slug, size: 180, animate: true)),
+              MotionFigure(
+                exercise: e,
+                highlight: highlightFor(e, helpers: info?.secondary ?? const []),
+                height: 200,
+              ),
               const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
@@ -106,11 +93,6 @@ class _ExerciseInfoBody extends StatelessWidget {
               const SizedBox(height: 18),
               const SectionLabel('Muscles worked'),
               const SizedBox(height: 10),
-              MotionFigure(
-                exercise: e,
-                highlight: highlightFor(e, helpers: info?.secondary ?? const []),
-              ),
-              const SizedBox(height: 14),
               MuscleDiagram(
                 highlight: highlightFor(e, helpers: info?.secondary ?? const []),
               ),
@@ -153,32 +135,6 @@ class _ExerciseInfoBody extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _Photo extends StatelessWidget {
-  const _Photo(this.e, this.i, this.width);
-
-  final Exercise e;
-  final int i;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: ColoredBox(
-        color: const Color(0xFFFFFFFF),
-        child: Image.network(
-          e.photoUrl(i)!,
-          fit: BoxFit.cover,
-          cacheWidth: (width * 2).round(),
-          semanticLabel: e.name,
-          errorBuilder: (_, __, ___) => const Icon(Icons.fitness_center,
-              color: Color(0xFF8A95A5)),
-        ),
       ),
     );
   }

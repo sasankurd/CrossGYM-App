@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
 
 import '../data/exercise_catalog.dart';
+import '../data/muscle_map.dart';
+import '../features/plan/motion_figure.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_drawing/path_drawing.dart';
 
@@ -80,36 +82,15 @@ class _ExerciseArtState extends State<ExerciseArt>
     final color = Theme.of(context).colorScheme.onSurface;
     final ex = exerciseBySlug(widget.slug);
     if (ex?.photo != null) {
+      // Library exercises use the drawn, animated body figure.
       return SizedBox(
         width: widget.size,
         height: widget.size,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ColoredBox(
-            color: const Color(0xFFFFFFFF),
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final i = widget.animate && _controller.value >= 0.5 ? 1 : 0;
-                return Image.network(
-                  ex!.photoUrl(i)!,
-                  fit: BoxFit.cover,
-                  cacheWidth: (widget.size * 2).round(),
-                  semanticLabel: ex.name,
-                  errorBuilder: (_, __, ___) => Icon(Icons.fitness_center,
-                      color: const Color(0xFF8A95A5), size: widget.size * 0.4),
-                  loadingBuilder: (_, child, progress) => progress == null
-                      ? child
-                      : const Center(
-                          child: SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2)),
-                        ),
-                );
-              },
-            ),
-          ),
+        child: MotionFigure(
+          exercise: ex!,
+          highlight: highlightFor(ex),
+          height: widget.size,
+          animate: widget.animate,
         ),
       );
     }

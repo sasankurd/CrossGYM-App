@@ -16,11 +16,15 @@ class MotionFigure extends StatefulWidget {
     required this.exercise,
     required this.highlight,
     this.height = 220,
+    this.animate = true,
   });
 
   final Exercise exercise;
   final MuscleHighlight highlight;
   final double height;
+
+  /// Whether the figure loops between its two poses (else it holds the end).
+  final bool animate;
 
   @override
   State<MotionFigure> createState() => _MotionFigureState();
@@ -37,7 +41,7 @@ class _MotionFigureState extends State<MotionFigure>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.of(context).disableAnimations;
+    final still = MediaQuery.of(context).disableAnimations || !widget.animate;
     if (still) {
       _c.stop();
       _c.value = 1;
@@ -46,6 +50,12 @@ class _MotionFigureState extends State<MotionFigure>
       _started = true;
       _c.repeat(reverse: true);
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant MotionFigure old) {
+    super.didUpdateWidget(old);
+    if (old.animate != widget.animate) didChangeDependencies();
   }
 
   @override
