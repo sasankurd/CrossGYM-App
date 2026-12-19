@@ -5,6 +5,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/exercise_info.dart';
 import '../../data/models.dart';
+import '../../data/motion_poses.dart';
 import '../../data/muscle_map.dart';
 import 'motion_figure.dart';
 import 'muscle_diagram.dart';
@@ -73,10 +74,17 @@ class _ExerciseInfoBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              MotionFigure(
-                exercise: e,
-                highlight: highlightFor(e, helpers: info?.secondary ?? const []),
-                height: 200,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: ColoredBox(
+                  color: const Color(0xFFFFFFFF),
+                  child: Image.asset(
+                    'assets/motion/${motionKeyFor(e)}.jpg',
+                    fit: BoxFit.fitWidth,
+                    semanticLabel: e.name,
+                    errorBuilder: (_, __, ___) => const SizedBox(height: 80),
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
               Wrap(
@@ -92,6 +100,12 @@ class _ExerciseInfoBody extends StatelessWidget {
               const SizedBox(height: 18),
               const SectionLabel('Muscles worked'),
               const SizedBox(height: 10),
+              MotionFigure(
+                exercise: e,
+                highlight: highlightFor(e, helpers: info?.secondary ?? const []),
+                height: 200,
+              ),
+              const SizedBox(height: 14),
               MuscleDiagram(
                 highlight: highlightFor(e, helpers: info?.secondary ?? const []),
               ),

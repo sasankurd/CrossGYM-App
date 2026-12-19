@@ -52,3 +52,8 @@ About 860 extra exercises come from
 are loaded online from the jsDelivr CDN and are not stored in this repository.
 The project page does not say where the photos originally came from, so check
 this before you sell the app, or replace them with your own photos.
+
+## Exercise illustrations (assets/motion)
+The 20 movement illustrations were generated for CrossGYM with an AI image
+tool (Higgsfield, nano_banana_3). They are original images, not copies of any
+existing artwork. Each one is shared by the exercises that use that movement.
