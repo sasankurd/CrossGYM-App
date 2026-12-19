@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:crossgym/core/i18n.dart';
 
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/exercise_info.dart';
 import '../../data/models.dart';
-import '../../data/motion_poses.dart';
 import '../../data/muscle_map.dart';
 import 'motion_figure.dart';
 import 'muscle_diagram.dart';
@@ -74,26 +74,7 @@ class _ExerciseInfoBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: ColoredBox(
-                  color: const Color(0xFFFFFFFF),
-                  // This exercise's own picture if it has one, else the one
-                  // for its kind of movement.
-                  child: Image.asset(
-                    'assets/motion/ex/${e.slug}.jpg',
-                    fit: BoxFit.fitWidth,
-                    semanticLabel: e.name,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'assets/motion/${motionKeyFor(e)}.jpg',
-                      fit: BoxFit.fitWidth,
-                      semanticLabel: e.name,
-                      errorBuilder: (_, __, ___) => const SizedBox(height: 80),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
+              _OwnPicture(e),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -156,6 +137,40 @@ class _ExerciseInfoBody extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// The exercise's own anatomical illustration, when it has one.
+class _OwnPicture extends StatelessWidget {
+  const _OwnPicture(this.e);
+
+  final Exercise e;
+
+  static Future<bool> _has(String path) async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    return manifest.listAssets().contains(path);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = 'assets/motion/ex/${e.slug}.jpg';
+    return FutureBuilder<bool>(
+      future: _has(path),
+      builder: (context, snap) {
+        if (snap.data != true) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: ColoredBox(
+              color: const Color(0xFFFFFFFF),
+              child: Image.asset(path,
+                  fit: BoxFit.fitWidth, semanticLabel: e.name),
+            ),
+          ),
+        );
+      },
     );
   }
 }

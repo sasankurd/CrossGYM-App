@@ -36,6 +36,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/art/
-    - assets/motion/
     - assets/motion/ex/
     - assets/exercise_info.json
