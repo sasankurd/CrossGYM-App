@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:crossgym/core/i18n.dart';
 
-import '../../core/exercise_art.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/exercise_info.dart';
