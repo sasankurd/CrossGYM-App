@@ -37,4 +37,5 @@ flutter:
   assets:
     - assets/art/
     - assets/motion/
+    - assets/motion/ex/
     - assets/exercise_info.json

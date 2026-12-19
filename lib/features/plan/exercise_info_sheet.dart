@@ -78,11 +78,18 @@ class _ExerciseInfoBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: ColoredBox(
                   color: const Color(0xFFFFFFFF),
+                  // This exercise's own picture if it has one, else the one
+                  // for its kind of movement.
                   child: Image.asset(
-                    'assets/motion/${motionKeyFor(e)}.jpg',
+                    'assets/motion/ex/${e.slug}.jpg',
                     fit: BoxFit.fitWidth,
                     semanticLabel: e.name,
-                    errorBuilder: (_, __, ___) => const SizedBox(height: 80),
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/motion/${motionKeyFor(e)}.jpg',
+                      fit: BoxFit.fitWidth,
+                      semanticLabel: e.name,
+                      errorBuilder: (_, __, ___) => const SizedBox(height: 80),
+                    ),
                   ),
                 ),
               ),
